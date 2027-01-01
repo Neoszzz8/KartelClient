@@ -22,10 +22,12 @@ public enum Module {
     HUNGER("Hunger", Category.HUD, false),
     EXPERIENCE("Experience", Category.INFO, false),
     DAY_COUNTER("World Days", Category.INFO, false),
-    KEYSTROKES("Keystrokes", Category.HUD, false);
+    KEYSTROKES("Keystrokes", Category.HUD, false),
+    SATURATION("Food Saturation", Category.HUD, false),
+    ENDER_PEARLS("Ender Pearls", Category.PVP, false);
 
     public enum Category {
-        ALL("Wszystkie"), HUD("HUD"), PVP("PvP"), MOVEMENT("Ruch"), PLAYER("Gracz"), INFO("Info");
+        ALL("Wszystkie"), HUD("HUD"), PVP("PvP"), VISUAL("Wygląd"), MOVEMENT("Ruch"), PLAYER("Gracz"), INFO("Info"), TOOLS("Narzędzia");
         public final String title;
         Category(String title) { this.title = title; }
     }

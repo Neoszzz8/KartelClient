@@ -67,6 +67,8 @@ public final class Hud {
             case SESSION -> out.add("Sesja: " + Stats.sessionTime());
             case HEALTH -> out.add(String.format(Locale.ROOT, "HP: %.1f", player.getHealth()));
             case HUNGER -> out.add("Głód: " + player.getFoodData().getFoodLevel() + "/20");
+            case SATURATION -> out.add(String.format(Locale.ROOT, "Nasycenie: %.1f", player.getFoodData().getSaturationLevel()));
+            case ENDER_PEARLS -> out.add("Perły: " + count(player, Items.ENDER_PEARL));
             case EXPERIENCE -> out.add("XP: " + player.experienceLevel);
             case DAY_COUNTER -> out.add("Dzień: " + (player.level().getGameTime() / 24000L + 1));
             case MEMORY -> {
