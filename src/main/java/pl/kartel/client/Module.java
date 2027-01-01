@@ -14,7 +14,7 @@ public enum Module {
     SPEED("Prędkościomierz", Category.TOOLS, false),
     JUMPS("Licznik skoków", Category.TOOLS, false),
     AUTO_RESPAWN("Auto respawn", Category.TOOLS, false),
-    BIOME("Biom", Category.TOOLS, false),
+    BIOME("Biom", Category.VISUAL, false),
     SESSION("Czas sesji", Category.TOOLS, false),
     ARMOR_STATUS("Stan zbroi", Category.PVP, false),
     MEMORY("Użycie RAM", Category.TOOLS, false),
@@ -34,10 +34,7 @@ public enum Module {
     SHIELD_STATUS("Stan tarczy", Category.PVP, false);
 
     public enum Category {
-        ALL("Wszystkie"),
-        PVP("Walka"),
-        HUD("HUD"),
-        TOOLS("Narzędzia");
+        ALL("Wszystkie"), ENABLED("Włączone"), PVP("Walka"), VISUAL("Wygląd"), HUD("HUD"), SOUND("Dźwięki"), TOOLS("Narzędzia");
 
         public final String title;
         Category(String title) { this.title = title; }

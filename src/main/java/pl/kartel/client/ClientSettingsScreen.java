@@ -1,77 +1,9 @@
 package pl.kartel.client;
-
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-
-public final class ClientSettingsScreen extends Screen {
-    private final Config config;
-    private final Screen parent;
-
-    public ClientSettingsScreen(Config config, Screen parent) {
-        super(Component.literal("Wygląd KartelClient"));
-        this.config = config;
-        this.parent = parent;
-    }
-
-    private int x() { return width / 2 - 160; }
-    private int y() { return height / 2 - 142; }
-    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx <= x + w && my >= y && my <= y + h;
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
-        if (e.isLeftMouse()) {
-            if (inside(e.x(), e.y(), x() + 20, y() + 104, 280, 34)) {
-                config.nextTheme();
-                return true;
-            }
-            if (inside(e.x(), e.y(), x() + 20, y() + 150, 280, 34)) {
-                config.changeOpacity(config.opacity() >= 90 ? 40 - config.opacity() : 10);
-                return true;
-            }
-            if (inside(e.x(), e.y(), x() + 20, y() + 196, 280, 34)) {
-                config.changeHudScale(config.hudScale() >= 1.95f ? -1.5f : 0.1f);
-                return true;
-            }
-            if (inside(e.x(), e.y(), x() + 20, y() + 242, 280, 30)) {
-                minecraft.gui.setScreen(parent);
-                return true;
-            }
-        }
-        return super.mouseClicked(e, doubleClick);
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g) {
-        int x = x(), y = y();
-        g.fill(0, 0, width, height, 0x78070A12);
-        Draw.rounded(g, x - 3, y - 2, 326, 300, 0x443B75A5);
-        Draw.rounded(g, x, y, 320, 294, 0xF0191F2B);
-        Draw.rounded(g, x + 20, y + 18, 38, 38, 0xFF293449);
-        g.text(font, "K", x + 33, y + 30, config.accent(), true);
-        g.text(font, "USTAWIENIA KLIENTA", x + 70, y + 22, Draw.GREY, false);
-        g.text(font, "Wygląd i czytelność interfejsu", x + 70, y + 36, Draw.WHITE, true);
-        Draw.rounded(g, x + 20, y + 72, 280, 1, 0x335D687A);
-        Draw.button(g, x + 20, y + 104, 280, 34, "KOLOR AKCENTU: " + config.theme().name(),
-                true, config.accent(), font);
-        Draw.button(g, x + 20, y + 150, 280, 34, "PRZEZROCZYSTOŚĆ HUD: " + config.opacity() + "%",
-                false, config.accent(), font);
-        Draw.button(g, x + 20, y + 196, 280, 34, "SKALA HUD: " + Math.round(config.hudScale() * 100) + "%",
-                false, config.accent(), font);
-        Draw.button(g, x + 20, y + 242, 280, 30, "WRÓĆ DO MENU", false, config.accent(), font);
-        super.extractRenderState(g);
-    }
-
-    @Override
-    public void onClose() {
-        minecraft.gui.setScreen(parent);
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+import net.minecraft.client.gui.GuiGraphicsExtractor;import net.minecraft.client.gui.screens.Screen;import net.minecraft.client.input.MouseButtonEvent;import net.minecraft.network.chat.Component;
+public final class ClientSettingsScreen extends Screen{
+ private final Config config;private final Screen parent;public ClientSettingsScreen(Config c,Screen p){super(Component.literal("Ustawienia KartelClient"));config=c;parent=p;}
+ private int x(){return width/2-175;}private int y(){return height/2-170;}private static boolean in(double a,double b,int x,int y,int w,int h){return a>=x&&a<=x+w&&b>=y&&b<=y+h;}
+ @Override public boolean mouseClicked(MouseButtonEvent e,boolean d){if(e.isLeftMouse()){if(in(e.x(),e.y(),x()+18,y()+94,314,38)){config.nextTheme();return true;}if(in(e.x(),e.y(),x()+18,y()+142,314,38)){config.changeOpacity(config.opacity()>=90?40-config.opacity():10);return true;}if(in(e.x(),e.y(),x()+18,y()+190,314,38)){config.changeHudScale(config.hudScale()>=1.95f?-1.5f:0.1f);return true;}if(in(e.x(),e.y(),x()+18,y()+286,314,28)){minecraft.gui.setScreen(parent);return true;}}return super.mouseClicked(e,d);}
+ @Override public void extractRenderState(GuiGraphicsExtractor g){int x=x(),y=y();g.fill(0,0,width,height,0x88000000);Draw.rounded(g,x-2,y-2,354,344,0x33333333);Draw.rounded(g,x,y,350,340,0xF51C1C1F);Draw.rounded(g,x+18,y+16,28,28,0xFF35353A);g.centeredText(font,"K",x+32,y+26,Draw.WHITE);g.text(font,"USTAWIENIA KLIENTA",x+57,y+17,0xFF85858D,false);g.text(font,"Wygląd i czytelność",x+57,y+30,Draw.WHITE,true);Draw.rounded(g,x+18,y+60,314,1,0x22FFFFFF);g.text(font,"WYGLĄD",x+20,y+74,0xFF85858D,false);Draw.rounded(g,x+18,y+94,314,38,0xFF29292E);g.text(font,"Kolor akcentu: "+config.theme().name(),x+30,y+109,Draw.WHITE,false);Draw.rounded(g,x+18,y+142,314,38,0xFF29292E);g.text(font,"Przezroczystość: "+config.opacity()+"%",x+30,y+157,Draw.WHITE,false);Draw.rounded(g,x+18,y+190,314,38,0xFF29292E);g.text(font,"Skala HUD: "+Math.round(config.hudScale()*100)+"%",x+30,y+205,Draw.WHITE,false);Draw.button(g,x+18,y+286,314,28,"WRÓĆ DO MENU",false,config.accent(),font);super.extractRenderState(g);}
+ @Override public void onClose(){minecraft.gui.setScreen(parent);}@Override public boolean isPauseScreen(){return false;}
 }

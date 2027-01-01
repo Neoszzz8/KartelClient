@@ -1,79 +1,10 @@
 package pl.kartel.client;
-
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-
-public final class ModuleSettingsScreen extends Screen {
-    private final Config config;
-    private final Module module;
-    private final Screen parent;
-
-    public ModuleSettingsScreen(Config config, Module module, Screen parent) {
-        super(Component.literal("Ustawienia modułu"));
-        this.config = config;
-        this.module = module;
-        this.parent = parent;
-    }
-
-    private int x() { return width / 2 - 160; }
-    private int y() { return height / 2 - 132; }
-    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx <= x + w && my >= y && my <= y + h;
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
-        if (e.isLeftMouse()) {
-            if (inside(e.x(), e.y(), x() + 20, y() + 104, 280, 34)) {
-                config.toggle(module);
-                return true;
-            }
-            if (module.onHud() && inside(e.x(), e.y(), x() + 20, y() + 148, 280, 34)) {
-                config.toggleLabel(module);
-                return true;
-            }
-            if (inside(e.x(), e.y(), x() + 20, y() + 214, 280, 30)) {
-                minecraft.gui.setScreen(parent);
-                return true;
-            }
-        }
-        return super.mouseClicked(e, doubleClick);
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g) {
-        int x = x(), y = y();
-        g.fill(0, 0, width, height, 0x78070A12);
-        Draw.rounded(g, x - 3, y - 2, 326, 282, 0x443B75A5);
-        Draw.rounded(g, x, y, 320, 276, 0xF0191F2B);
-        Draw.rounded(g, x + 20, y + 18, 38, 38, 0xFF293449);
-        g.text(font, "K", x + 33, y + 30, config.accent(), true);
-        g.text(font, "USTAWIENIA MODUŁU", x + 70, y + 22, Draw.GREY, false);
-        g.text(font, module.title, x + 70, y + 36, Draw.WHITE, true);
-        Draw.rounded(g, x + 20, y + 72, 280, 1, 0x335D687A);
-        g.text(font, "Stan modułu", x + 22, y + 88, Draw.GREY, false);
-        Draw.button(g, x + 20, y + 104, 280, 34,
-                config.isEnabled(module) ? "WŁĄCZONY  •  KLIKNIJ, ABY WYŁĄCZYĆ" : "WYŁĄCZONY  •  KLIKNIJ, ABY WŁĄCZYĆ",
-                config.isEnabled(module), config.accent(), font);
-        if (module.onHud()) {
-            g.text(font, "Etykieta na HUD", x + 22, y + 140, Draw.GREY, false);
-            Draw.button(g, x + 20, y + 148, 280, 34,
-                    config.showLabel(module) ? "ETYKIETA WŁĄCZONA" : "ETYKIETA WYŁĄCZONA",
-                    config.showLabel(module), config.accent(), font);
-        }
-        Draw.button(g, x + 20, y + 214, 280, 30, "WRÓĆ DO MODUŁÓW", false, config.accent(), font);
-        super.extractRenderState(g);
-    }
-
-    @Override
-    public void onClose() {
-        minecraft.gui.setScreen(parent);
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+import net.minecraft.client.gui.GuiGraphicsExtractor;import net.minecraft.client.gui.screens.Screen;import net.minecraft.client.input.MouseButtonEvent;import net.minecraft.network.chat.Component;
+public final class ModuleSettingsScreen extends Screen{
+ private final Config config;private final Module module;private final Screen parent;
+ public ModuleSettingsScreen(Config c,Module m,Screen p){super(Component.literal("Ustawienia modułu"));config=c;module=m;parent=p;}
+ private int x(){return width/2-175;}private int y(){return height/2-170;}private static boolean in(double a,double b,int x,int y,int w,int h){return a>=x&&a<=x+w&&b>=y&&b<=y+h;}
+ @Override public boolean mouseClicked(MouseButtonEvent e,boolean d){if(e.isLeftMouse()){if(in(e.x(),e.y(),x()+18,y()+94,314,38)){config.toggle(module);return true;}if(module.onHud()&&in(e.x(),e.y(),x()+18,y()+142,314,38)){config.toggleLabel(module);return true;}if(in(e.x(),e.y(),x()+18,y()+286,314,28)){minecraft.gui.setScreen(parent);return true;}}return super.mouseClicked(e,d);}
+ @Override public void extractRenderState(GuiGraphicsExtractor g){int x=x(),y=y();g.fill(0,0,width,height,0x88000000);Draw.rounded(g,x-2,y-2,354,344,0x33333333);Draw.rounded(g,x,y,350,340,0xF51C1C1F);Draw.rounded(g,x+18,y+16,28,28,0xFF35353A);g.centeredText(font,"K",x+32,y+26,Draw.WHITE);g.text(font,"USTAWIENIA MODUŁU",x+57,y+17,0xFF85858D,false);g.text(font,module.title,x+57,y+30,Draw.WHITE,true);Draw.rounded(g,x+18,y+60,314,1,0x22FFFFFF);g.text(font,"PODSTAWOWE",x+20,y+74,0xFF85858D,false);Draw.rounded(g,x+18,y+94,314,38,0xFF29292E);g.text(font,"Włączony",x+30,y+109,Draw.WHITE,false);Draw.toggle(g,x+282,y+103,config.isEnabled(module),config.accent());if(module.onHud()){Draw.rounded(g,x+18,y+142,314,38,0xFF29292E);g.text(font,"Pokaż na HUD",x+30,y+157,Draw.WHITE,false);Draw.toggle(g,x+282,y+151,config.showLabel(module),config.accent());}Draw.rounded(g,x+18,y+196,314,70,0xFF252529);g.text(font,"OPIS",x+30,y+208,0xFF85858D,false);g.text(font,"Opcje szczegółowe pojawią się wraz",x+30,y+226,0xFFB6B6BD,false);g.text(font,"z pełnym portem funkcjonalności modułu.",x+30,y+240,0xFFB6B6BD,false);Draw.button(g,x+18,y+286,314,28,"WRÓĆ DO MODUŁÓW",false,config.accent(),font);super.extractRenderState(g);}
+ @Override public void onClose(){minecraft.gui.setScreen(parent);}@Override public boolean isPauseScreen(){return false;}
 }
