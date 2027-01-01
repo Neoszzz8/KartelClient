@@ -20,14 +20,14 @@ public final class ModuleSettingsScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
         if (e.button() == 0) {
-            int x = width / 2 - 112, y = height / 2 - 62;
-            if (e.x() >= x && e.x() <= x + 224 && e.y() >= y + 38 && e.y() <= y + 66) {
+            int x = width / 2 - 112, cy = height / 2;
+            if (e.x() >= x && e.x() <= x + 224 && e.y() >= cy - 8 && e.y() <= cy + 20) {
                 config.toggle(module); return true;
             }
-            if (module.onHud() && e.x() >= x && e.x() <= x + 224 && e.y() >= y + 76 && e.y() <= y + 104) {
+            if (module.onHud() && e.x() >= x && e.x() <= x + 224 && e.y() >= cy + 30 && e.y() <= cy + 58) {
                 config.toggleLabel(module); return true;
             }
-            if (e.x() >= x && e.x() <= x + 224 && e.y() >= y + 120 && e.y() <= y + 148) {
+            if (e.x() >= x && e.x() <= x + 224 && e.y() >= cy + 66 && e.y() <= cy + 88) {
                 minecraft.gui.setScreen(parent); return true;
             }
         }
