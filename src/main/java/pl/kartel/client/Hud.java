@@ -51,8 +51,6 @@ public final class Hud {
             case FPS -> out.add("FPS: " + client.getFps());
             case COORDINATES -> out.add(String.format(Locale.ROOT, "XYZ: %.1f %.1f %.1f",
                     player.getX(), player.getY(), player.getZ()));
-            case BLOCK_POSITION -> out.add("Blok: " + player.blockPosition().getX() + " " + player.blockPosition().getY() + " " + player.blockPosition().getZ());
-            case WORLD_TICKS -> out.add("Ticki świata: " + player.level().getGameTime());
             case OFFHAND_ITEM -> out.add("Druga ręka: " + (player.getOffhandItem().isEmpty() ? "pusta" : player.getOffhandItem().getHoverName().getString()));
             case SHIELD_STATUS -> {
                 var shield = player.getOffhandItem().is(Items.SHIELD) ? player.getOffhandItem()
@@ -69,8 +67,6 @@ public final class Hud {
             case CPS -> out.add("CPS: " + Stats.cps());
             case TOTEMS -> out.add("Totemy: " + count(player, Items.TOTEM_OF_UNDYING));
             case ARROWS -> out.add("Strzały: " + count(player, Items.ARROW));
-            case SPEED -> out.add(String.format(Locale.ROOT, "Prędkość: %.1f bl/s", Stats.speed));
-            case JUMPS -> out.add("Skoki: " + Stats.jumps);
             case BIOME -> out.add("Biom: " + player.level().getBiome(player.blockPosition())
                     .unwrapKey().map(key -> key.identifier().getPath()).orElse("-"));
             case SESSION -> out.add("Sesja: " + Stats.sessionTime());
@@ -95,8 +91,6 @@ public final class Hud {
                 if (out.isEmpty()) out.add("Efekty: brak");
             }
             case PEARL_COOLDOWN -> out.add("Cooldown perły: " + (player.getCooldowns().isOnCooldown(new ItemStack(Items.ENDER_PEARL)) ? "TAK" : "NIE"));
-            case EXPERIENCE -> out.add("XP: " + player.experienceLevel);
-            case DAY_COUNTER -> out.add("Dzień: " + (player.level().getGameTime() / 24000L + 1));
             case MEMORY -> {
                 Runtime runtime = Runtime.getRuntime();
                 out.add("RAM: " + ((runtime.totalMemory() - runtime.freeMemory()) / 1048576L) + " MB");
