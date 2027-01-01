@@ -44,7 +44,7 @@ public final class HudEditorScreen extends Screen {
             int boxWidth = client.font.width(value) + 22;
             Draw.rounded(graphics, x, y, boxWidth, 19, 0xD92A3448);
             graphics.fill(x + 2, y + 3, x + 4, y + 16, config.accent());
-            Draw.text(graphics, font, value, x + 9, y + 6, Draw.WHITE, true);
+            graphics.text(font, value, x + 9, y + 6, Draw.WHITE, true);
             graphics.fill(x + boxWidth - 5, y + 2, x + boxWidth - 3, y + 17, 0x70FFFFFF);
         }
         super.extractRenderState(graphics);
@@ -52,7 +52,7 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.isLeftMouse()) {
+        if (event.button() == 0) {
             double mouseX = event.x();
             double mouseY = event.y();
 
