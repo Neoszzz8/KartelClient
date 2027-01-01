@@ -14,5 +14,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: KartelClient
-          path: build/libs/KartelClient-0.5.1.jar
+          path: build/libs/KartelClient-0.6.0.jar
           if-no-files-found: error
