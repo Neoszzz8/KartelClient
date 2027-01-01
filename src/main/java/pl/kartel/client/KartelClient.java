@@ -13,8 +13,6 @@ import org.slf4j.LoggerFactory;
 public final class KartelClient implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("KartelClient");
     private static Config config;
-    private boolean sprintForced;
-    private boolean sneakForced;
 
     @Override
     public void onInitializeClient() {
@@ -28,16 +26,7 @@ public final class KartelClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) client.gui.setScreen(new MenuScreen(config));
-
-            boolean sprint = client.player != null && config.isEnabled(Module.TOGGLE_SPRINT);
-            if (sprint) client.options.keySprint.setDown(true);
-            else if (sprintForced) client.options.keySprint.setDown(false);
-            sprintForced = sprint;
-
-            boolean sneak = client.player != null && config.isEnabled(Module.TOGGLE_SNEAK);
-            if (sneak) client.options.keyShift.setDown(true);
-            else if (sneakForced) client.options.keyShift.setDown(false);
-            sneakForced = sneak;
+ 
 
             if (client.player != null && client.player.isDeadOrDying()
                     && config.isEnabled(Module.AUTO_RESPAWN)) {
