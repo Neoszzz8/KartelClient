@@ -7,9 +7,9 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.network.chat.Component;
 import java.util.Arrays;import java.util.List;import java.util.Locale;import java.util.stream.Collectors;
 public final class MenuScreen extends Screen {
- private static final int SIDE=116, RH=42; private final Config config; private Module.Category category=Module.Category.ALL; private String search=""; private boolean searchFocused; private double scroll;
+ private static final int SIDE=116, RH=42; private final Config config; private Module.Category category=Module.Category.ALL; private String search=""; private boolean searchFocused; private double scroll; private boolean scrollDrag;
  public MenuScreen(Config c){super(Component.literal("KartelClient"));config=c;}
- private int ww(){return Math.min(700,width-20);} private int wh(){return Math.min(380,height-20);} private int x(){return (width-ww())/2;} private int y(){return (height-wh())/2;} private int cx(){return x()+SIDE+14;} private int cw(){return ww()-SIDE-28;} private int vy(){return y()+66;} private int vh(){return wh()-78;} private int ry(int i){return vy()+i*RH-(int)scroll;} private int ty(int i){return y()+57+i*27;}
+ private int ww(){return Math.min(700,width-20);} private int wh(){return Math.min(380,height-20);} private int x(){return (width-ww())/2;} private int y(){return (height-wh())/2;} private int cx(){return x()+SIDE+14;} private int cw(){return ww()-SIDE-28;} private int vy(){return y()+66;} private int vh(){return wh()-112;} private int ry(int i){return vy()+i*RH-(int)scroll;} private int ty(int i){return y()+57+i*27;}
  private static boolean in(double mx,double my,int x,int y,int w,int h){return mx>=x&&mx<=x+w&&my>=y&&my<=y+h;}
  private List<Module> list(){String q=search.toLowerCase(Locale.ROOT).trim();return Arrays.stream(Module.values()).filter(a->category==Module.Category.ALL||(category==Module.Category.ENABLED&&config.isEnabled(a))||a.category==category).filter(a->q.isEmpty()||a.title.toLowerCase(Locale.ROOT).contains(q)||a.name().toLowerCase(Locale.ROOT).contains(q)).collect(Collectors.toList());}
  private int max(){return Math.max(0,list().size()*RH-vh());} private void clamp(){scroll=Math.max(0,Math.min(max(),scroll));}
@@ -21,6 +21,7 @@ public final class MenuScreen extends Screen {
   if(in(mx,my,x()+ww()-32,y()+10,22,22)){onClose();return true;}
   for(int i=0;i<Module.Category.values().length;i++)if(in(mx,my,x()+8,ty(i),SIDE-16,23)){category=Module.Category.values()[i];scroll=0;searchFocused=false;return true;}
   if(in(mx,my,cx()+cw()-220,y()+12,210,22)){searchFocused=true;return true;} searchFocused=false;
+  if(list().size()*RH>vh() && in(mx,my,cx()+cw()-7,vy(),8,vh())){scrollDrag=true;scroll=Math.max(0,Math.min(max(),(my-vy())/(double)vh()*max()));return true;}
   int fy=y()+wh()-32;
   if(in(mx,my,cx(),fy,92,22)){minecraft.gui.setScreen(new HudEditorScreen(config,this));return true;}
   if(in(mx,my,cx()+98,fy,100,22)){minecraft.gui.setScreen(new ClientSettingsScreen(config,this));return true;}
@@ -29,6 +30,8 @@ public final class MenuScreen extends Screen {
   for(int i=0;i<a.size();i++){int yy=ry(i);if(yy>=vy()&&yy+RH<=vy()+vh()&&in(mx,my,cx(),yy,cw(),RH)){if(mx>=cx()+cw()-34)minecraft.gui.setScreen(new ModuleSettingsScreen(config,a.get(i),this));else config.toggle(a.get(i));return true;}}
   return super.mouseClicked(e,dbl);
  }
+ @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(scrollDrag&&e.isLeftMouse()){scroll+=dy*max()/(double)Math.max(1,vh()-Math.max(22,vh()*vh()/Math.max(1,list().size()*RH)));clamp();return true;}return super.mouseDragged(e,dx,dy);}
+ @Override public boolean mouseReleased(MouseButtonEvent e){if(scrollDrag){scrollDrag=false;return true;}return super.mouseReleased(e);}
  @Override public boolean charTyped(CharacterEvent e){int cp=e.codepoint();if(searchFocused&&!Character.isISOControl(cp)&&search.length()<32){search+=new String(Character.toChars(cp));scroll=0;return true;}return super.charTyped(e);}
  @Override public boolean keyPressed(KeyEvent e){int key=e.key();if(searchFocused){if(key==256||key==257){searchFocused=false;return true;}if(key==259&&!search.isEmpty()){search=search.substring(0,search.length()-1);scroll=0;return true;}}return super.keyPressed(e);}
  @Override public void extractRenderState(GuiGraphicsExtractor g){int x=x(),y=y(),w=ww(),h=wh(),ac=config.accent();g.fill(0,0,width,height,0x88000000);Draw.rounded(g,x-2,y-2,w+4,h+4,0x33333333);Draw.rounded(g,x,y,w,h,0xF51C1C1F);Draw.rounded(g,x+1,y+1,SIDE-1,h-2,0xF6151518);g.fill(x+SIDE,y+10,x+SIDE+1,y+h-10,0x22FFFFFF);
