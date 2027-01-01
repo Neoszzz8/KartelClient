@@ -76,7 +76,12 @@ public final class Hud {
             case ARMOR_STATUS -> {
                 String[] names = {"Buty", "Nogawice", "Napierśnik", "Hełm"};
                 for (int slot = 0; slot < 4; slot++) {
-                    var stack = player.getItemBySlot(switch (slot) {\n                        case 0 -> net.minecraft.world.entity.EquipmentSlot.FEET;\n                        case 1 -> net.minecraft.world.entity.EquipmentSlot.LEGS;\n                        case 2 -> net.minecraft.world.entity.EquipmentSlot.CHEST;\n                        default -> net.minecraft.world.entity.EquipmentSlot.HEAD;\n                    });
+                    var stack = player.getItemBySlot(switch (slot) {
+                        case 0 -> net.minecraft.world.entity.EquipmentSlot.FEET;
+                        case 1 -> net.minecraft.world.entity.EquipmentSlot.LEGS;
+                        case 2 -> net.minecraft.world.entity.EquipmentSlot.CHEST;
+                        default -> net.minecraft.world.entity.EquipmentSlot.HEAD;
+                    });
                     if (!stack.isEmpty()) {
                         out.add(names[slot] + ": " + (stack.getMaxDamage() - stack.getDamageValue())
                                 + " / " + stack.getMaxDamage());
