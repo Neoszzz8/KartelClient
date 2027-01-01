@@ -29,10 +29,10 @@ public final class Hud {
                         ? value
                         : value.substring(value.indexOf(':') >= 0 ? value.indexOf(':') + 1 : 0).trim();
                 int w = client.font.width(shown) + 18;
-                Draw.rounded(graphics, x, y, w, 16, background);
-                graphics.fill(x + 1, y + 3, x + 3, y + 13, accent);
-                graphics.text(client.font, shown, x + 7, y + 4, Draw.WHITE, true);
-                y += 18;
+                Draw.rounded(graphics, x, y, w, 18, background);
+                graphics.fill(x + 2, y + 4, x + 4, y + 14, accent);
+                graphics.text(client.font, shown, x + 9, y + 5, Draw.WHITE, true);
+                y += 20;
             }
         }
         graphics.pose().popMatrix();
