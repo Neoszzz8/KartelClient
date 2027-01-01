@@ -5,28 +5,22 @@ public enum Module {
     COORDINATES("Coordinates", Category.HUD, true),
     DIRECTION("Direction", Category.HUD, true),
     CLOCK("Clock", Category.HUD, true),
-    PING("Ping", Category.HUD, false),
-    CPS("CPS", Category.HUD, false),
-    KEYSTROKES("Keystrokes", Category.HUD, false),
-    ARMOR("Armor HUD", Category.HUD, false),
-    POTIONS("Potion HUD", Category.HUD, false),
-    BIOME("Biome", Category.HUD, false),
+    PING("Ping", Category.PVP, false),
+    CPS("CPS", Category.PVP, false),
     TOTEMS("Totem Counter", Category.PVP, false),
     ARROWS("Arrow Counter", Category.PVP, false),
     TOGGLE_SPRINT("Toggle Sprint", Category.MOVEMENT, false),
     TOGGLE_SNEAK("Toggle Sneak", Category.MOVEMENT, false),
     SPEED("Speedometer", Category.MOVEMENT, false),
     JUMPS("Jump Counter", Category.MOVEMENT, false),
-    AUTO_RESPAWN("Auto Respawn", Category.PLAYER, false);
+    AUTO_RESPAWN("Auto Respawn", Category.PLAYER, false),
+    BIOME("Biome", Category.INFO, false),
+    SESSION("Session Time", Category.INFO, false);
 
     public enum Category {
-        HUD("HUD"), PVP("PvP"), MOVEMENT("Ruch"), PLAYER("Gracz");
-
+        HUD("HUD"), PVP("PvP"), MOVEMENT("Ruch"), PLAYER("Gracz"), INFO("Info");
         public final String title;
-
-        Category(String title) {
-            this.title = title;
-        }
+        Category(String title) { this.title = title; }
     }
 
     public final String title;

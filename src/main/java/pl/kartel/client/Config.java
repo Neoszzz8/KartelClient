@@ -16,38 +16,29 @@ public final class Config {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("kartelclient.json");
 
     private Map<String, Boolean> modules = new HashMap<>();
+    private Map<String, Boolean> labels = new HashMap<>();
+    private String theme = "RED";
+    private int opacity = 82;
+    private float hudScale = 1.0f;
 
-    public static final class Position {
-        public int x;
-        public int y;
-        public float scale = 1.0f;
-    }
+    public enum Theme {
+        RED(0xFFE0142C), PURPLE(0xFF9B5DE5), BLUE(0xFF2787E8),
+        GREEN(0xFF20B486), GOLD(0xFFE0A12C);
 
-    private Map<String, Position> positions = new HashMap<>();
-
-    public Position position(Module module) {
-        return positions.computeIfAbsent(module.name(), name -> {
-            int index = 0;
-            for (Module other : Module.values()) {
-                if (other == module) {
-                    break;
-                }
-                if (other.onHud()) {
-                    index++;
-                }
-            }
-            Position position = new Position();
-            position.x = index < 10 ? 6 : 130;
-            position.y = 6 + (index % 10) * 22;
-            return position;
-        });
+        public final int color;
+        Theme(int color) { this.color = color; }
     }
 
     public static Config load() {
         if (Files.exists(FILE)) {
             try {
                 Config config = GSON.fromJson(Files.readString(FILE), Config.class);
-                if (config != null && config.modules != null && config.positions != null) {
+                if (config != null) {
+                    if (config.modules == null) config.modules = new HashMap<>();
+                    if (config.labels == null) config.labels = new HashMap<>();
+                    if (config.theme == null) config.theme = "RED";
+                    config.opacity = Math.clamp(config.opacity, 40, 100);
+                    config.hudScale = Math.clamp(config.hudScale, 0.5f, 2.0f);
                     return config;
                 }
             } catch (IOException | JsonParseException e) {
@@ -66,14 +57,57 @@ public final class Config {
         save();
     }
 
+    public boolean showLabel(Module module) {
+        return labels.getOrDefault(module.name(), true);
+    }
+
+    public void toggleLabel(Module module) {
+        labels.put(module.name(), !showLabel(module));
+        save();
+    }
+
+    public Theme theme() {
+        try { return Theme.valueOf(theme); }
+        catch (IllegalArgumentException | NullPointerException ignored) { return Theme.RED; }
+    }
+
+    public void nextTheme() {
+        Theme[] themes = Theme.values();
+        theme = themes[(themeIndex() + 1) % themes.length].name();
+        save();
+    }
+
+    private int themeIndex() {
+        Theme[] themes = Theme.values();
+        for (int i = 0; i < themes.length; i++) if (themes[i].name().equals(theme)) return i;
+        return 0;
+    }
+
+    public int accent() { return theme().color; }
+    public int opacity() { return opacity; }
+    public void changeOpacity(int amount) {
+        opacity = Math.clamp(opacity + amount, 40, 100);
+        save();
+    }
+
+    public float hudScale() { return hudScale; }
+    public void changeHudScale(float amount) {
+        hudScale = Math.clamp(hudScale + amount, 0.5f, 2.0f);
+        save();
+    }
+
     public void reset() {
         modules.clear();
-        positions.clear();
+        labels.clear();
+        theme = "RED";
+        opacity = 82;
+        hudScale = 1.0f;
         save();
     }
 
     public void save() {
         try {
+            Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(this));
         } catch (IOException e) {
             KartelClient.LOGGER.warn("Nie udalo sie zapisac konfiguracji", e);

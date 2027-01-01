@@ -27,23 +27,16 @@ public final class KartelClient implements ClientModInitializer {
                 graphics -> Hud.draw(graphics, config));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (menuKey.consumeClick()) {
-                client.gui.setScreen(new MenuScreen(config));
-            }
+            while (menuKey.consumeClick()) client.gui.setScreen(new MenuScreen(config));
+
             boolean sprint = client.player != null && config.isEnabled(Module.TOGGLE_SPRINT);
-            if (sprint) {
-                client.options.keySprint.setDown(true);
-            } else if (sprintForced) {
-                client.options.keySprint.setDown(false);
-            }
+            if (sprint) client.options.keySprint.setDown(true);
+            else if (sprintForced) client.options.keySprint.setDown(false);
             sprintForced = sprint;
 
             boolean sneak = client.player != null && config.isEnabled(Module.TOGGLE_SNEAK);
-            if (sneak) {
-                client.options.keyShift.setDown(true);
-            } else if (sneakForced) {
-                client.options.keyShift.setDown(false);
-            }
+            if (sneak) client.options.keyShift.setDown(true);
+            else if (sneakForced) client.options.keyShift.setDown(false);
             sneakForced = sneak;
 
             if (client.player != null && client.player.isDeadOrDying()
