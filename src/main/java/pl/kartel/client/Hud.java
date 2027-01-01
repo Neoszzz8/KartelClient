@@ -51,6 +51,20 @@ public final class Hud {
             case FPS -> out.add("FPS: " + client.getFps());
             case COORDINATES -> out.add(String.format(Locale.ROOT, "XYZ: %.1f %.1f %.1f",
                     player.getX(), player.getY(), player.getZ()));
+            case BLOCK_POSITION -> out.add("Blok: " + player.blockPosition().getX() + " " + player.blockPosition().getY() + " " + player.blockPosition().getZ());
+            case WORLD_TIME -> {
+                long time = Math.floorMod(player.level().getDayTime(), 24000L);
+                long ticks = (time + 6000L) % 24000L;
+                int hours = (int) (ticks / 1000L);
+                int minutes = (int) ((ticks % 1000L) * 60L / 1000L);
+                out.add(String.format(Locale.ROOT, "Czas świata: %02d:%02d", hours, minutes));
+            }
+            case OFFHAND_ITEM -> out.add("Druga ręka: " + (player.getOffhandItem().isEmpty() ? "pusta" : player.getOffhandItem().getHoverName().getString()));
+            case SHIELD_STATUS -> {
+                var shield = player.getOffhandItem().is(Items.SHIELD) ? player.getOffhandItem()
+                        : player.getMainHandItem().is(Items.SHIELD) ? player.getMainHandItem() : null;
+                out.add("Tarcza: " + (shield == null ? "brak" : (shield.getMaxDamage() - shield.getDamageValue()) + " / " + shield.getMaxDamage()));
+            }
             case DIRECTION -> out.add("Kierunek: " + player.getDirection().getName());
             case CLOCK -> out.add("Godzina: " + LocalTime.now().format(TIME));
             case PING -> {

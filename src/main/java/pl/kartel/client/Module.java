@@ -27,7 +27,11 @@ public enum Module {
     ENDER_PEARLS("Ender Pearls", Category.PVP, false),
     GOLDEN_APPLES("Golden Apples", Category.PVP, false),
     EFFECTS("Potion Effects", Category.HUD, false),
-    PEARL_COOLDOWN("Pearl Cooldown", Category.PVP, false);
+    PEARL_COOLDOWN("Pearl Cooldown", Category.PVP, false),
+    BLOCK_POSITION("Block Position", Category.HUD, false),
+    WORLD_TIME("World Time", Category.INFO, false),
+    OFFHAND_ITEM("Offhand Item", Category.PVP, false),
+    SHIELD_STATUS("Shield Status", Category.PVP, false);
 
     public enum Category {
         ALL("Wszystkie"), HUD("HUD"), PVP("PvP"), VISUAL("Wygląd"), MOVEMENT("Ruch"), PLAYER("Gracz"), INFO("Info"), TOOLS("Narzędzia");
