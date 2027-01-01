@@ -12,23 +12,31 @@ public final class ModuleSettingsScreen extends Screen {
 
     public ModuleSettingsScreen(Config config, Module module, Screen parent) {
         super(Component.literal("Ustawienia modułu"));
-        this.config = config; this.module = module; this.parent = parent;
+        this.config = config;
+        this.module = module;
+        this.parent = parent;
     }
 
-    @Override protected void init() {}
+    private int x() { return width / 2 - 160; }
+    private int y() { return height / 2 - 132; }
+    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx <= x + w && my >= y && my <= y + h;
+    }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
         if (e.button() == 0) {
-            int x = width / 2 - 112, cy = height / 2;
-            if (e.x() >= x && e.x() <= x + 224 && e.y() >= cy - 8 && e.y() <= cy + 20) {
-                config.toggle(module); return true;
+            if (inside(e.x(), e.y(), x() + 20, y() + 104, 280, 34)) {
+                config.toggle(module);
+                return true;
             }
-            if (module.onHud() && e.x() >= x && e.x() <= x + 224 && e.y() >= cy + 30 && e.y() <= cy + 58) {
-                config.toggleLabel(module); return true;
+            if (module.onHud() && inside(e.x(), e.y(), x() + 20, y() + 148, 280, 34)) {
+                config.toggleLabel(module);
+                return true;
             }
-            if (e.x() >= x && e.x() <= x + 224 && e.y() >= cy + 66 && e.y() <= cy + 88) {
-                minecraft.gui.setScreen(parent); return true;
+            if (inside(e.x(), e.y(), x() + 20, y() + 214, 280, 30)) {
+                minecraft.gui.setScreen(parent);
+                return true;
             }
         }
         return super.mouseClicked(e, doubleClick);
@@ -36,21 +44,36 @@ public final class ModuleSettingsScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
-        int x = width / 2 - 140, y = height / 2 - 94;
-        Draw.rounded(g, x - 3, y - 2, 286, 192, 0x553B75A5);
-        Draw.rounded(g, x, y, 280, 188, 0xF0141925);
-        Draw.rounded(g, x + 1, y + 1, 278, 186, 0xE9232938);
-        Draw.rounded(g, width / 2 - 17, y + 14, 34, 34, 0xFF252F43);
-        g.text(font, "K", width / 2 - 4, y + 23, config.accent(), true);
-        g.centeredText(font, module.title, width / 2, y + 57, Draw.WHITE);
-        g.centeredText(font, "USTAWIENIA MODUŁU", width / 2, y + 72, Draw.GREY);
-        Draw.button(g, width / 2 - 112, y + 86, 224, 28,
-                "Moduł: " + (config.isEnabled(module) ? "WŁĄCZONY" : "WYŁĄCZONY"),
+        int x = x(), y = y();
+        g.fill(0, 0, width, height, 0x78070A12);
+        Draw.rounded(g, x - 3, y - 2, 326, 282, 0x443B75A5);
+        Draw.rounded(g, x, y, 320, 276, 0xF0191F2B);
+        Draw.rounded(g, x + 20, y + 18, 38, 38, 0xFF293449);
+        g.text(font, "K", x + 33, y + 30, config.accent(), true);
+        g.text(font, "USTAWIENIA MODUŁU", x + 70, y + 22, Draw.GREY, false);
+        g.text(font, module.title, x + 70, y + 36, Draw.WHITE, true);
+        Draw.rounded(g, x + 20, y + 72, 280, 1, 0x335D687A);
+        g.text(font, "Stan modułu", x + 22, y + 88, Draw.GREY, false);
+        Draw.button(g, x + 20, y + 104, 280, 34,
+                config.isEnabled(module) ? "WŁĄCZONY  •  KLIKNIJ, ABY WYŁĄCZYĆ" : "WYŁĄCZONY  •  KLIKNIJ, ABY WŁĄCZYĆ",
                 config.isEnabled(module), config.accent(), font);
-        if (module.onHud()) Draw.button(g, width / 2 - 112, y + 124, 224, 28,
-                "Etykieta: " + (config.showLabel(module) ? "WŁĄCZONA" : "WYŁĄCZONA"),
-                config.showLabel(module), config.accent(), font);
-        Draw.button(g, width / 2 - 112, y + 160, 224, 22, "Wróć", false, config.accent(), font);
+        if (module.onHud()) {
+            g.text(font, "Etykieta na HUD", x + 22, y + 140, Draw.GREY, false);
+            Draw.button(g, x + 20, y + 148, 280, 34,
+                    config.showLabel(module) ? "ETYKIETA WŁĄCZONA" : "ETYKIETA WYŁĄCZONA",
+                    config.showLabel(module), config.accent(), font);
+        }
+        Draw.button(g, x + 20, y + 214, 280, 30, "WRÓĆ DO MODUŁÓW", false, config.accent(), font);
         super.extractRenderState(g);
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.gui.setScreen(parent);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
     }
 }

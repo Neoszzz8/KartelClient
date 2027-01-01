@@ -6,6 +6,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
+import java.util.List;
+
 public final class HudEditorScreen extends Screen {
     private final Config config;
     private final Screen parent;
@@ -17,59 +19,80 @@ public final class HudEditorScreen extends Screen {
         this.parent = parent;
     }
 
+    private static String display(Module module, String value, Config config) {
+        if (!config.showLabel(module) && value.contains(":")) {
+            return value.substring(value.indexOf(':') + 1).trim();
+        }
+        return value;
+    }
+
+    private int boxWidth(Module module, List<String> values, Minecraft client) {
+        int w = 0;
+        for (String line : values) w = Math.max(w, client.font.width(display(module, line, config)) + 22);
+        return w;
+    }
+
+    private int boxHeight(List<String> values) {
+        return Math.max(20, values.size() * 20);
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-        graphics.fill(0, 0, width, height, 0x30000000);
-        Draw.rounded(graphics, width / 2 - 174, 12, 348, 42, 0xE8171B28);
-        graphics.centeredText(font, "EDYTOR HUD", width / 2, 21, config.accent());
-        graphics.centeredText(font, "Przytrzymaj lewy przycisk i przeciągnij moduł",
-                width / 2, 37, Draw.GREY);
+        graphics.fill(0, 0, width, height, 0x52070A12);
+        Draw.rounded(graphics, width / 2 - 220, 12, 440, 46, 0xE8171B28);
+        graphics.text(font, "EDYTOR HUD", width / 2 - 202, 21, config.accent(), true);
+        graphics.text(font, "Przeciągnij element • prawy klik przywraca pozycję",
+                width / 2 - 202, 37, Draw.GREY, false);
+        Draw.button(graphics, width / 2 + 111, 22, 96, 25, "ZAPISZ / WRÓĆ", false, config.accent(), font);
 
         Minecraft client = Minecraft.getInstance();
         for (Module module : Module.values()) {
             if (!module.onHud() || !config.isEnabled(module)) continue;
-            var values = Hud.preview(module, client);
+            List<String> values = Hud.preview(module, client);
             if (values.isEmpty()) continue;
-
-            String value = values.get(0);
-            if (!config.showLabel(module) && value.contains(":")) {
-                value = value.substring(value.indexOf(':') + 1).trim();
+            int x = config.hudX(module), y = config.hudY(module);
+            int w = boxWidth(module, values, client), h = boxHeight(values);
+            Draw.rounded(graphics, x, y, w, h, dragging == module ? 0xF04A5874 : 0xD92A3448);
+            graphics.fill(x + 2, y + 3, x + 4, y + h - 3, config.accent());
+            for (int i = 0; i < values.size(); i++) {
+                String text = display(module, values.get(i), config);
+                Draw.text(font, text, x + 9, y + 6 + i * 20, Draw.WHITE, true);
             }
-
-            int x = config.hudX(module);
-            int y = config.hudY(module);
-            int boxWidth = client.font.width(value) + 22;
-            int color = dragging == module ? 0xF04A5874 : 0xD92A3448;
-            Draw.rounded(graphics, x, y, boxWidth, 20, color);
-            graphics.fill(x + 2, y + 3, x + 4, y + 17, config.accent());
-            graphics.text(font, value, x + 9, y + 6, Draw.WHITE, true);
         }
         super.extractRenderState(graphics);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
-            double mouseX = event.x();
-            double mouseY = event.y();
+        double mx = event.x(), my = event.y();
+        if (event.button() == 0 && mx >= width / 2 + 111 && mx <= width / 2 + 207 && my >= 22 && my <= 47) {
+            onClose();
+            return true;
+        }
+        if (event.button() == 1) {
             Minecraft client = Minecraft.getInstance();
-
             for (int i = Module.values().length - 1; i >= 0; i--) {
                 Module module = Module.values()[i];
                 if (!module.onHud() || !config.isEnabled(module)) continue;
-                var values = Hud.preview(module, client);
-                if (values.isEmpty()) continue;
-
-                int boxWidth = 0;
-                for (String line : values) {
-                    if (!config.showLabel(module) && line.contains(":")) {
-                        line = line.substring(line.indexOf(':') + 1).trim();
-                    }
-                    boxWidth = Math.max(boxWidth, client.font.width(line) + 22);
-                }
+                List<String> values = Hud.preview(module, client);
                 int x = config.hudX(module), y = config.hudY(module);
-                int boxHeight = Math.max(20, values.size() * 20);
-                if (mouseX >= x && mouseX <= x + boxWidth && mouseY >= y && mouseY <= y + boxHeight) {
+                int w = boxWidth(module, values, client), h = boxHeight(values);
+                if (mx >= x && mx <= x + w && my >= y && my <= y + h) {
+                    config.setHudPosition(module, 8, 8 + module.ordinal() * 18);
+                    return true;
+                }
+            }
+        }
+        if (event.button() == 0) {
+            Minecraft client = Minecraft.getInstance();
+            for (int i = Module.values().length - 1; i >= 0; i--) {
+                Module module = Module.values()[i];
+                if (!module.onHud() || !config.isEnabled(module)) continue;
+                List<String> values = Hud.preview(module, client);
+                if (values.isEmpty()) continue;
+                int x = config.hudX(module), y = config.hudY(module);
+                int w = boxWidth(module, values, client), h = boxHeight(values);
+                if (mx >= x && mx <= x + w && my >= y && my <= y + h) {
                     dragging = module;
                     return true;
                 }
@@ -81,11 +104,9 @@ public final class HudEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
         if (dragging != null && event.button() == 0) {
-            int newX = config.hudX(dragging) + (int) Math.round(deltaX);
-            int newY = config.hudY(dragging) + (int) Math.round(deltaY);
             config.setHudPosition(dragging,
-                    Math.clamp(newX, 0, Math.max(0, width - 30)),
-                    Math.clamp(newY, 0, Math.max(0, height - 24)));
+                    Math.clamp(config.hudX(dragging) + (int) Math.round(deltaX), 0, Math.max(0, width - 30)),
+                    Math.clamp(config.hudY(dragging) + (int) Math.round(deltaY), 0, Math.max(0, height - 24)));
             return true;
         }
         return super.mouseDragged(event, deltaX, deltaY);
@@ -103,5 +124,10 @@ public final class HudEditorScreen extends Screen {
     @Override
     public void onClose() {
         minecraft.gui.setScreen(parent);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
     }
 }

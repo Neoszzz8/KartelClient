@@ -9,19 +9,19 @@ public enum Module {
     CPS("CPS", Category.PVP, false),
     TOTEMS("Totem Counter", Category.PVP, false),
     ARROWS("Arrow Counter", Category.PVP, false),
-    TOGGLE_SPRINT("Toggle Sprint", Category.MOVEMENT, false),
-    TOGGLE_SNEAK("Toggle Sneak", Category.MOVEMENT, false),
-    SPEED("Speedometer", Category.MOVEMENT, false),
-    JUMPS("Jump Counter", Category.MOVEMENT, false),
-    AUTO_RESPAWN("Auto Respawn", Category.PLAYER, false),
-    BIOME("Biome", Category.INFO, false),
-    SESSION("Session Time", Category.INFO, false),
+    TOGGLE_SPRINT("Toggle Sprint", Category.TOOLS, false),
+    TOGGLE_SNEAK("Toggle Sneak", Category.TOOLS, false),
+    SPEED("Speedometer", Category.TOOLS, false),
+    JUMPS("Jump Counter", Category.TOOLS, false),
+    AUTO_RESPAWN("Auto Respawn", Category.TOOLS, false),
+    BIOME("Biome", Category.TOOLS, false),
+    SESSION("Session Time", Category.TOOLS, false),
     ARMOR_STATUS("Armor Status", Category.PVP, false),
-    MEMORY("RAM Usage", Category.INFO, false),
+    MEMORY("RAM Usage", Category.TOOLS, false),
     HEALTH("Health", Category.HUD, false),
     HUNGER("Hunger", Category.HUD, false),
-    EXPERIENCE("Experience", Category.INFO, false),
-    DAY_COUNTER("World Days", Category.INFO, false),
+    EXPERIENCE("Experience", Category.TOOLS, false),
+    DAY_COUNTER("World Days", Category.TOOLS, false),
     KEYSTROKES("Keystrokes", Category.HUD, false),
     SATURATION("Food Saturation", Category.HUD, false),
     ENDER_PEARLS("Ender Pearls", Category.PVP, false),
@@ -29,12 +29,17 @@ public enum Module {
     EFFECTS("Potion Effects", Category.HUD, false),
     PEARL_COOLDOWN("Pearl Cooldown", Category.PVP, false),
     BLOCK_POSITION("Block Position", Category.HUD, false),
-    WORLD_TICKS("World Ticks", Category.INFO, false),
+    WORLD_TICKS("World Ticks", Category.TOOLS, false),
     OFFHAND_ITEM("Offhand Item", Category.PVP, false),
     SHIELD_STATUS("Shield Status", Category.PVP, false);
 
     public enum Category {
-        ALL("Wszystkie"), HUD("HUD"), PVP("PvP"), VISUAL("Wygląd"), MOVEMENT("Ruch"), PLAYER("Gracz"), INFO("Info"), TOOLS("Narzędzia");
+        ALL("Wszystkie"),
+        VISUAL("Wygląd"),
+        PVP("Walka"),
+        HUD("HUD"),
+        TOOLS("Narzędzia");
+
         public final String title;
         Category(String title) { this.title = title; }
     }
