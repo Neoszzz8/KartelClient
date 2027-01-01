@@ -1,143 +1,120 @@
 package pl.kartel.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import java.util.Arrays;
 import java.util.List;
-import java.util.HashMap;
-import java.util.Map;
 
 public final class MenuScreen extends Screen {
     private final Config config;
     private Module.Category category = Module.Category.ALL;
-    private final Map<Module, Long> animationStarted = new HashMap<>();
-    private final Map<Module, Boolean> animationFrom = new HashMap<>();
 
     public MenuScreen(Config config) {
         super(Component.literal("KartelClient"));
         this.config = config;
     }
 
-    private int panelWidth() { return Math.min(500, width - 20); }
-    private int panelHeight() { return Math.min(370, height - 20); }
+    private int panelWidth() { return Math.min(520, width - 20); }
+    private int panelHeight() { return Math.min(390, height - 20); }
     private int left() { return (width - panelWidth()) / 2; }
     private int top() { return (height - panelHeight()) / 2; }
-
     private List<Module> visibleModules() {
         return Arrays.stream(Module.values())
-                .filter(m -> category == Module.Category.ALL || m.category == category)
-                .toList();
+                .filter(m -> category == Module.Category.ALL || m.category == category).toList();
     }
+    private int cardWidth() { return (panelWidth() - 38) / 3; }
+    private int cardX(int i) { return left() + 14 + (i % 3) * (cardWidth() + 5); }
+    private int cardY(int i) { return top() + 112 + (i / 3) * 29; }
 
-    private int cardX(int index) {
-        int colWidth = (panelWidth() - 28) / 3;
-        return left() + 14 + (index % 3) * colWidth;
-    }
-
-    private int cardY(int index) { return top() + 102 + (index / 3) * 27; }
-    private int cardWidth() { return (panelWidth() - 28) / 3 - 6; }
-
-    @Override
-    protected void init() { rebuild(); }
-
-    private void rebuild() {
-        clearWidgets();
-        int x = left(), y = top(), w = panelWidth(), h = panelHeight();
-
-        int tabWidth = (w - 28) / Module.Category.values().length;
-        int tx = x + 14;
-        for (Module.Category tab : Module.Category.values()) {
-            final Module.Category chosen = tab;
-            addRenderableWidget(Button.builder(Component.literal(tab.title), b -> {
-                category = chosen;
-                rebuild();
-            }).pos(tx, y + 56).size(tabWidth - 3, 21).build());
-            tx += tabWidth;
-        }
-
-        List<Module> list = visibleModules();
-        for (int i = 0; i < list.size(); i++) {
-            Module module = list.get(i);
-            int bx = cardX(i), by = cardY(i);
-            addRenderableWidget(Button.builder(Component.literal("⚙"), b ->
-                    minecraft.gui.setScreen(new ModuleSettingsScreen(config, module, this)))
-                    .pos(bx + cardWidth() - 23, by + 3).size(20, 19).build());
-        }
-
-        int footerY = y + h - 34;
-        addRenderableWidget(Button.builder(Component.literal("Edytuj HUD"),
-                b -> minecraft.gui.setScreen(new HudEditorScreen(config, this)))
-                .pos(x + 14, footerY).size(104, 23).build());
-        addRenderableWidget(Button.builder(Component.literal("Wygląd"),
-                b -> minecraft.gui.setScreen(new ClientSettingsScreen(config, this)))
-                .pos(x + 124, footerY).size(78, 23).build());
-        addRenderableWidget(Button.builder(Component.literal("Reset"),
-                b -> { config.reset(); rebuild(); })
-                .pos(x + w - 164, footerY).size(66, 23).build());
-        addRenderableWidget(Button.builder(Component.literal("Zamknij"), b -> onClose())
-                .pos(x + w - 92, footerY).size(78, 23).build());
-    }
+    @Override protected void init() {}
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
-            double mx = event.x(), my = event.y();
-            List<Module> list = visibleModules();
-            for (int i = 0; i < list.size(); i++) {
-                int x = cardX(i), y = cardY(i);
-                if (mx >= x && mx <= x + cardWidth() - 25
-                        && my >= y && my <= y + 24) {
-                    config.toggle(list.get(i));
-                    return true;
-                }
+        if (event.button() != 0) return super.mouseClicked(event, doubleClick);
+        int mx = (int) event.x(), my = (int) event.y();
+        int x = left(), y = top(), w = panelWidth(), h = panelHeight();
+        int tabW = (w - 28) / Module.Category.values().length;
+        if (my >= y + 58 && my <= y + 82 && mx >= x + 14 && mx <= x + w - 14) {
+            int index = Math.clamp((mx - x - 14) / tabW, 0, Module.Category.values().length - 1);
+            category = Module.Category.values()[index];
+            return true;
+        }
+        List<Module> list = visibleModules();
+        for (int i = 0; i < list.size(); i++) {
+            int cx = cardX(i), cy = cardY(i), cw = cardWidth();
+            if (mx >= cx && mx <= cx + cw - 28 && my >= cy && my <= cy + 25) {
+                config.toggle(list.get(i));
+                return true;
             }
+            if (mx >= cx + cw - 25 && mx <= cx + cw && my >= cy && my <= cy + 25) {
+                minecraft.gui.setScreen(new ModuleSettingsScreen(config, list.get(i), this));
+                return true;
+            }
+        }
+        int fy = y + h - 34;
+        if (my >= fy && my <= fy + 24) {
+            if (mx >= x + 14 && mx <= x + 124) minecraft.gui.setScreen(new HudEditorScreen(config, this));
+            else if (mx >= x + 130 && mx <= x + 218) minecraft.gui.setScreen(new ClientSettingsScreen(config, this));
+            else if (mx >= x + w - 164 && mx <= x + w - 94) config.reset();
+            else if (mx >= x + w - 90 && mx <= x + w - 14) onClose();
+            return true;
         }
         return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
-        int x = left(), y = top(), w = panelWidth(), h = panelHeight();
-        int accent = config.accent();
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int x = left(), y = top(), w = panelWidth(), h = panelHeight(), accent = config.accent();
+        Draw.rounded(g, x - 3, y - 2, w + 6, h + 4, 0x553B75A5);
+        Draw.rounded(g, x, y, w, h, 0xF0141925);
+        Draw.rounded(g, x + 1, y + 1, w - 2, h - 2, 0xE9232938);
 
-        // Layered translucent surfaces create a lightweight glass-like look.
-        Draw.rounded(graphics, x - 3, y - 2, w + 6, h + 4, 0x503B75A5);
-        Draw.rounded(graphics, x, y, w, h, 0xE8171B28);
-        Draw.rounded(graphics, x + 1, y + 1, w - 2, h - 2, 0xC9232938);
-        graphics.fill(x + 3, y + 2, x + w - 3, y + 3, 0x55FFFFFF);
-        Draw.rounded(graphics, x + 12, y + 10, w - 24, 36, 0xA8323B50);
-        graphics.fill(x + 14, y + 11, x + w - 14, y + 12, 0x55FFFFFF);
-        graphics.fill(x + 14, y + 16, x + 17, y + 39, accent);
-        graphics.text(font, "KARTELCLIENT", x + 25, y + 20, accent, true);
+        // Custom K emblem and wordmark.
+        Draw.rounded(g, x + 14, y + 12, 34, 34, 0xFF252F43);
+        g.fill(x + 22, y + 19, x + 26, y + 39, accent);
+        g.fill(x + 26, y + 27, x + 39, y + 31, accent);
+        g.fill(x + 29, y + 25, x + 33, y + 28, accent);
+        g.fill(x + 29, y + 31, x + 33, y + 35, accent);
+        g.text(font, "KARTEL", x + 57, y + 17, Draw.WHITE, true);
+        g.text(font, "CLIENT", x + 57, y + 29, accent, true);
         int enabled = (int) Arrays.stream(Module.values()).filter(config::isEnabled).count();
-        graphics.text(font, enabled + " / " + Module.values().length + " aktywnych",
-                x + w - 145, y + 22, Draw.WHITE, false);
+        String count = enabled + " / " + Module.values().length + " MODUŁÓW";
+        g.text(font, count, x + w - font.width(count) - 16, y + 25, Draw.GREY, false);
 
-        graphics.text(font, category == Module.Category.ALL ? "WSZYSTKIE MODUŁY" : category.title.toUpperCase(),
-                x + 16, y + 84, Draw.GREY, false);
+        int tabW = (w - 28) / Module.Category.values().length;
+        for (int i = 0; i < Module.Category.values().length; i++) {
+            int tx = x + 14 + i * tabW;
+            boolean selected = category == Module.Category.values()[i];
+            Draw.button(g, tx, y + 58, tabW - 3, 23, Module.Category.values()[i].title,
+                    selected, accent, font);
+        }
+        g.text(font, category == Module.Category.ALL ? "WSZYSTKIE MODUŁY" : category.title.toUpperCase(),
+                x + 16, y + 91, Draw.GREY, false);
 
         List<Module> list = visibleModules();
         for (int i = 0; i < list.size(); i++) {
-            Module module = list.get(i);
+            Module m = list.get(i);
             int cx = cardX(i), cy = cardY(i), cw = cardWidth();
-            boolean active = config.isEnabled(module);
-            Draw.rounded(graphics, cx, cy, cw, 24, active ? 0xC9323B50 : 0xA8242A38);
-            graphics.fill(cx + 2, cy + 4, cx + 4, cy + 20, active ? accent : 0xFF596171);
-            String name = module.title;
-            while (font.width(name) > 62 && name.length() > 4) name = name.substring(0, name.length() - 1);
-            if (!name.equals(module.title)) name += "…";
-            graphics.text(font, name, cx + 8, cy + 8, active ? Draw.WHITE : 0xFFB7BDCA, false);
-
-            int sx = cx + cw - 58, sy = cy + 5;
-            Draw.rounded(graphics, sx, sy, 31, 14, active ? accent : 0xFF555D6B);
-            int knobX = active ? sx + 18 : sx + 3;
-            Draw.rounded(graphics, knobX, sy + 2, 10, 10, 0xFFF7F8FC);
-            graphics.text(font, active ? "ON" : "OFF", sx - 1, sy + 17,
-                    active ? accent : Draw.GREY, false);
+            boolean active = config.isEnabled(m);
+            Draw.rounded(g, cx, cy, cw, 25, active ? 0xFF30394B : 0xFF222938);
+            g.fill(cx + 5, cy + 6, cx + 7, cy + 19, active ? accent : 0xFF596171);
+            String name = m.title;
+            while (font.width(name) > cw - 75 && name.length() > 3) name = name.substring(0, name.length() - 1);
+            if (!name.equals(m.title)) name += "…";
+            g.text(font, name, cx + 12, cy + 9, active ? Draw.WHITE : 0xFFB7BDCA, false);
+            Draw.rounded(g, cx + cw - 49, cy + 5, 28, 15, active ? accent : 0xFF555D6B);
+            Draw.rounded(g, cx + (active ? cw - 31 : cw - 47), cy + 7, 11, 11, 0xFFF7F8FC);
+            Draw.rounded(g, cx + cw - 17, cy + 5, 16, 15, 0xFF3A4354);
+            g.text(font, "⚙", cx + cw - 15, cy + 8, Draw.WHITE, false);
         }
-        super.extractRenderState(graphics);
+
+        int fy = y + h - 34;
+        Draw.button(g, x + 14, fy, 110, 23, "Edytuj HUD", false, accent, font);
+        Draw.button(g, x + 130, fy, 88, 23, "Wygląd", false, accent, font);
+        Draw.button(g, x + w - 164, fy, 70, 23, "Reset", false, accent, font);
+        Draw.button(g, x + w - 90, fy, 76, 23, "Zamknij", false, accent, font);
+        super.extractRenderState(g);
     }
 }
