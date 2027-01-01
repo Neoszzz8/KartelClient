@@ -17,6 +17,7 @@ public final class Config {
 
     private Map<String, Boolean> modules = new HashMap<>();
     private Map<String, Boolean> labels = new HashMap<>();
+    private Map<String, int[]> hudPositions = new HashMap<>();
     private String theme = "RED";
     private int opacity = 82;
     private float hudScale = 1.0f;
@@ -36,6 +37,7 @@ public final class Config {
                 if (config != null) {
                     if (config.modules == null) config.modules = new HashMap<>();
                     if (config.labels == null) config.labels = new HashMap<>();
+                    if (config.hudPositions == null) config.hudPositions = new HashMap<>();
                     if (config.theme == null) config.theme = "RED";
                     config.opacity = Math.clamp(config.opacity, 40, 100);
                     config.hudScale = Math.clamp(config.hudScale, 0.5f, 2.0f);
@@ -96,9 +98,17 @@ public final class Config {
         save();
     }
 
+    public int hudX(Module module) { return hudPositions.getOrDefault(module.name(), new int[]{8, 8 + module.ordinal() * 18})[0]; }
+    public int hudY(Module module) { return hudPositions.getOrDefault(module.name(), new int[]{8, 8 + module.ordinal() * 18})[1]; }
+    public void setHudPosition(Module module, int x, int y) {
+        hudPositions.put(module.name(), new int[]{Math.max(0, x), Math.max(0, y)});
+        save();
+    }
+
     public void reset() {
         modules.clear();
         labels.clear();
+        hudPositions.clear();
         theme = "RED";
         opacity = 82;
         hudScale = 1.0f;

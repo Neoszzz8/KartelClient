@@ -15,10 +15,17 @@ public enum Module {
     JUMPS("Jump Counter", Category.MOVEMENT, false),
     AUTO_RESPAWN("Auto Respawn", Category.PLAYER, false),
     BIOME("Biome", Category.INFO, false),
-    SESSION("Session Time", Category.INFO, false);
+    SESSION("Session Time", Category.INFO, false),
+    ARMOR_STATUS("Armor Status", Category.PVP, false),
+    MEMORY("RAM Usage", Category.INFO, false),
+    HEALTH("Health", Category.HUD, false),
+    HUNGER("Hunger", Category.HUD, false),
+    EXPERIENCE("Experience", Category.INFO, false),
+    DAY_COUNTER("World Days", Category.INFO, false),
+    KEYSTROKES("Keystrokes", Category.HUD, false);
 
     public enum Category {
-        HUD("HUD"), PVP("PvP"), MOVEMENT("Ruch"), PLAYER("Gracz"), INFO("Info");
+        ALL("Wszystkie"), HUD("HUD"), PVP("PvP"), MOVEMENT("Ruch"), PLAYER("Gracz"), INFO("Info");
         public final String title;
         Category(String title) { this.title = title; }
     }
