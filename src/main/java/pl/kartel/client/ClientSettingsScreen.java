@@ -19,21 +19,21 @@ public final class ClientSettingsScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
         if (e.button() == 0) {
-            int x = width / 2 - 120, y = height / 2 - 72;
-            if (e.x() >= x && e.x() <= x + 240 && e.y() >= y + 38 && e.y() <= y + 68) {
+            int x = width / 2 - 120, cy = height / 2;
+            if (e.x() >= x && e.x() <= x + 240 && e.y() >= cy - 27 && e.y() <= cy + 1) {
                 config.nextTheme(); return true;
             }
-            if (e.x() >= x && e.x() <= x + 240 && e.y() >= y + 78 && e.y() <= y + 108) {
+            if (e.x() >= x && e.x() <= x + 240 && e.y() >= cy + 13 && e.y() <= cy + 41) {
                 config.changeOpacity(10);
                 if (config.opacity() >= 100) config.changeOpacity(-100);
                 return true;
             }
-            if (e.x() >= x && e.x() <= x + 240 && e.y() >= y + 118 && e.y() <= y + 148) {
+            if (e.x() >= x && e.x() <= x + 240 && e.y() >= cy + 53 && e.y() <= cy + 81) {
                 config.changeHudScale(0.1f);
                 if (config.hudScale() > 1.95f) config.changeHudScale(-1.5f);
                 return true;
             }
-            if (e.x() >= x && e.x() <= x + 240 && e.y() >= y + 158 && e.y() <= y + 186) {
+            if (e.x() >= x && e.x() <= x + 240 && e.y() >= cy + 83 && e.y() <= cy + 103) {
                 minecraft.gui.setScreen(parent); return true;
             }
         }
