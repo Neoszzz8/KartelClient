@@ -8,45 +8,94 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class MenuScreen extends Screen {
-    private static final int WIDTH = 520, HEIGHT = 420;
     private final Config config;
     private Module.Category category = Module.Category.ALL;
-    public MenuScreen(Config config) { super(Component.literal("KartelClient")); this.config = config; }
-    private int left() { return (width - WIDTH) / 2; }
-    private int top() { return (height - HEIGHT) / 2; }
-    @Override protected void init() { rebuild(); }
+
+    public MenuScreen(Config config) {
+        super(Component.literal("KartelClient"));
+        this.config = config;
+    }
+
+    private int panelWidth() { return Math.min(460, width - 24); }
+    private int panelHeight() { return Math.min(360, height - 24); }
+    private int left() { return (width - panelWidth()) / 2; }
+    private int top() { return (height - panelHeight()) / 2; }
+
+    @Override
+    protected void init() { rebuild(); }
 
     private void rebuild() {
-        clearWidgets(); int x = left(), y = top(); int tx = x + 14;
+        clearWidgets();
+        int x = left(), y = top(), w = panelWidth(), h = panelHeight();
+
+        int tabWidth = (w - 28) / Module.Category.values().length;
+        int tx = x + 14;
         for (Module.Category tab : Module.Category.values()) {
             final Module.Category chosen = tab;
-            addRenderableWidget(Button.builder(Component.literal(tab.title), b -> { category = chosen; rebuild(); }).pos(tx, y + 52).size(78, 22).build()); tx += 82;
+            addRenderableWidget(Button.builder(Component.literal(tab.title), b -> {
+                category = chosen;
+                rebuild();
+            }).pos(tx, y + 56).size(tabWidth - 3, 21).build());
+            tx += tabWidth;
         }
-        List<Module> list = Arrays.stream(Module.values()).filter(m -> category == Module.Category.ALL || m.category == category).toList();
-        int enabled = (int) Arrays.stream(Module.values()).filter(config::isEnabled).count();
+
+        List<Module> list = Arrays.stream(Module.values())
+                .filter(m -> category == Module.Category.ALL || m.category == category)
+                .toList();
+
+        int columns = 3;
+        int colWidth = (w - 28) / columns;
         for (int i = 0; i < list.size(); i++) {
-            Module m = list.get(i); int col = i % 3, row = i / 3; int bx = x + 14 + col * 164, by = y + 88 + row * 31;
-            addRenderableWidget(Button.builder(label(m), b -> { config.toggle(m); b.setMessage(label(m)); }).pos(bx, by).size(128, 24).build());
-            addRenderableWidget(Button.builder(Component.literal("⚙"), b -> minecraft.gui.setScreen(new ModuleSettingsScreen(config, m, this))).pos(bx + 130, by).size(26, 24).build());
+            Module module = list.get(i);
+            int col = i % columns, row = i / columns;
+            int bx = x + 14 + col * colWidth;
+            int by = y + 102 + row * 27;
+            int buttonWidth = Math.max(70, colWidth - 27);
+            addRenderableWidget(Button.builder(label(module), b -> {
+                config.toggle(module);
+                b.setMessage(label(module));
+            }).pos(bx, by).size(buttonWidth, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("⚙"), b ->
+                    minecraft.gui.setScreen(new ModuleSettingsScreen(config, module, this)))
+                    .pos(bx + buttonWidth + 3, by).size(22, 22).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("Edytuj pozycje HUD"), b -> minecraft.gui.setScreen(new HudEditorScreen(config, this))).pos(x + 16, y + HEIGHT - 40).size(150, 25).build());
-        addRenderableWidget(Button.builder(Component.literal("Wygląd / Liquid Glass"), b -> minecraft.gui.setScreen(new ClientSettingsScreen(config, this))).pos(x + 174, y + HEIGHT - 40).size(160, 25).build());
-        addRenderableWidget(Button.builder(Component.literal("Reset"), b -> { config.reset(); rebuild(); }).pos(x + 342, y + HEIGHT - 40).size(72, 25).build());
-        addRenderableWidget(Button.builder(Component.literal("Zamknij"), b -> onClose()).pos(x + WIDTH - 96, y + HEIGHT - 40).size(80, 25).build());
+
+        int footerY = y + h - 34;
+        addRenderableWidget(Button.builder(Component.literal("Edytuj HUD"),
+                b -> minecraft.gui.setScreen(new HudEditorScreen(config, this)))
+                .pos(x + 14, footerY).size(104, 23).build());
+        addRenderableWidget(Button.builder(Component.literal("Wygląd"),
+                b -> minecraft.gui.setScreen(new ClientSettingsScreen(config, this)))
+                .pos(x + 124, footerY).size(78, 23).build());
+        addRenderableWidget(Button.builder(Component.literal("Reset"),
+                b -> { config.reset(); rebuild(); })
+                .pos(x + w - 164, footerY).size(66, 23).build());
+        addRenderableWidget(Button.builder(Component.literal("Zamknij"), b -> onClose())
+                .pos(x + w - 92, footerY).size(78, 23).build());
     }
-    private Component label(Module m) { return Component.literal((config.isEnabled(m) ? "●  " : "○  ") + m.title); }
-    @Override public void extractRenderState(GuiGraphicsExtractor g) {
-        int x=left(), y=top(), a=config.accent();
-        Draw.rounded(g,x-3,y-3,WIDTH+6,HEIGHT+6,0x603B75A5);
-        Draw.rounded(g,x,y,WIDTH,HEIGHT,0xE8171B28);
-        Draw.rounded(g,x+1,y+1,WIDTH-2,HEIGHT-2,0xA82A3040);
-        g.fill(x+2,y+2,x+WIDTH-2,y+3,0x70FFFFFF);
-        Draw.rounded(g,x+12,y+10,WIDTH-24,34,0xA83A4356);
-        g.fill(x+14,y+11,x+WIDTH-14,y+12,0x70FFFFFF);
-        g.text(font,"KARTELCLIENT",x+24,y+20,a,true);
-        int enabled=(int)Arrays.stream(Module.values()).filter(config::isEnabled).count();
-        g.text(font,"0.4.0  •  " + enabled + " / " + Module.values().length + " włączonych",x+WIDTH-215,y+21,Draw.WHITE,false);
-        g.text(font,"Wszystkie moduły",x+18,y+79,Draw.GREY,false);
-        super.extractRenderState(g);
+
+    private Component label(Module module) {
+        return Component.literal((config.isEnabled(module) ? "● " : "○ ") + module.title);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int x = left(), y = top(), w = panelWidth(), h = panelHeight();
+        int accent = config.accent();
+        Draw.rounded(graphics, x - 2, y - 2, w + 4, h + 4, 0x503B75A5);
+        Draw.rounded(graphics, x, y, w, h, 0xE8171B28);
+        Draw.rounded(graphics, x + 1, y + 1, w - 2, h - 2, 0xA8202635);
+        graphics.fill(x + 2, y + 2, x + w - 2, y + 3, 0x45FFFFFF);
+
+        Draw.rounded(graphics, x + 12, y + 10, w - 24, 36, 0xA8323B50);
+        graphics.fill(x + 14, y + 11, x + w - 14, y + 12, 0x55FFFFFF);
+        graphics.fill(x + 14, y + 16, x + 17, y + 39, accent);
+        graphics.text(font, "KARTELCLIENT", x + 25, y + 20, accent, true);
+        int enabled = (int) Arrays.stream(Module.values()).filter(config::isEnabled).count();
+        graphics.text(font, enabled + " / " + Module.values().length + " aktywnych",
+                x + w - 145, y + 22, Draw.WHITE, false);
+        graphics.text(font, category == Module.Category.ALL ? "WSZYSTKIE MODUŁY" : category.title.toUpperCase(),
+                x + 16, y + 84, Draw.GREY, false);
+        super.extractRenderState(graphics);
     }
 }
