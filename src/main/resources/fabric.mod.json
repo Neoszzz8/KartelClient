@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "kartelclient",
+  "version": "0.4.0",
+  "name": "KartelClient",
+  "description": "KartelClient 0.4.0 - rozbudowany klient PvP z konfigurowalnym HUD i GUI",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "pl.kartel.client.KartelClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
