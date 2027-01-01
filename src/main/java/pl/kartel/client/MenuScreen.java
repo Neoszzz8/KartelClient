@@ -30,7 +30,7 @@ public final class MenuScreen extends Screen {
   for(int i=0;i<a.size();i++){int yy=ry(i);if(yy>=vy()&&yy+RH<=vy()+vh()&&in(mx,my,cx(),yy,cw(),RH)){if(mx>=cx()+cw()-34)minecraft.gui.setScreen(new ModuleSettingsScreen(config,a.get(i),this));else config.toggle(a.get(i));return true;}}
   return super.mouseClicked(e,dbl);
  }
- @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(scrollDrag&&e.isLeftMouse()){scroll+=dy*max()/(double)Math.max(1,vh()-Math.max(22,vh()*vh()/Math.max(1,list().size()*RH)));clamp();return true;}return super.mouseDragged(e,dx,dy);}
+ @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(scrollDrag&&e.button()==1){scroll+=dy*max()/(double)Math.max(1,vh()-Math.max(22,vh()*vh()/Math.max(1,list().size()*RH)));clamp();return true;}return super.mouseDragged(e,dx,dy);}
  @Override public boolean mouseReleased(MouseButtonEvent e){if(scrollDrag){scrollDrag=false;return true;}return super.mouseReleased(e);}
  @Override public boolean charTyped(CharacterEvent e){int cp=e.codepoint();if(searchFocused&&!Character.isISOControl(cp)&&search.length()<32){search+=new String(Character.toChars(cp));scroll=0;return true;}return super.charTyped(e);}
  @Override public boolean keyPressed(KeyEvent e){int key=e.key();if(searchFocused){if(key==256||key==257){searchFocused=false;return true;}if(key==259&&!search.isEmpty()){search=search.substring(0,search.length()-1);scroll=0;return true;}}return super.keyPressed(e);}
