@@ -2,6 +2,8 @@ package pl.kartel.client;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.network.chat.Component;
 import java.util.Arrays;import java.util.List;import java.util.Locale;import java.util.stream.Collectors;
 public final class MenuScreen extends Screen {
@@ -27,8 +29,8 @@ public final class MenuScreen extends Screen {
   for(int i=0;i<a.size();i++){int yy=ry(i);if(yy>=vy()&&yy+RH<=vy()+vh()&&in(mx,my,cx(),yy,cw(),RH)){if(mx>=cx()+cw()-34)minecraft.gui.setScreen(new ModuleSettingsScreen(config,a.get(i),this));else config.toggle(a.get(i));return true;}}
   return super.mouseClicked(e,dbl);
  }
- @Override public boolean charTyped(char c,int mods){if(searchFocused&&!Character.isISOControl(c)&&search.length()<32){search+=c;scroll=0;return true;}return super.charTyped(c,mods);}
- @Override public boolean keyPressed(int key,int scan,int mods){if(searchFocused){if(key==256||key==257){searchFocused=false;return true;}if(key==259&&!search.isEmpty()){search=search.substring(0,search.length()-1);scroll=0;return true;}}return super.keyPressed(key,scan,mods);}
+ @Override public boolean charTyped(CharacterEvent e){int cp=e.codepoint();if(searchFocused&&!Character.isISOControl(cp)&&search.length()<32){search+=new String(Character.toChars(cp));scroll=0;return true;}return super.charTyped(e);}
+ @Override public boolean keyPressed(KeyEvent e){int key=e.key();if(searchFocused){if(key==256||key==257){searchFocused=false;return true;}if(key==259&&!search.isEmpty()){search=search.substring(0,search.length()-1);scroll=0;return true;}}return super.keyPressed(e);}
  @Override public void extractRenderState(GuiGraphicsExtractor g){int x=x(),y=y(),w=ww(),h=wh(),ac=config.accent();g.fill(0,0,width,height,0x88000000);Draw.rounded(g,x-2,y-2,w+4,h+4,0x33333333);Draw.rounded(g,x,y,w,h,0xF51C1C1F);Draw.rounded(g,x+1,y+1,SIDE-1,h-2,0xF6151518);g.fill(x+SIDE,y+10,x+SIDE+1,y+h-10,0x22FFFFFF);
   Draw.rounded(g,x+16,y+15,27,27,0xFF35353A);g.centeredText(font,"K",x+29,y+25,Draw.WHITE);g.text(font,"KARTEL",x+49,y+16,Draw.WHITE,true);g.text(font,"CLIENT",x+49,y+28,0xFFAAAAAF,false);g.text(font,"MODUŁY",x+14,y+47,0xFF77777F,false);
   for(int i=0;i<Module.Category.values().length;i++){Module.Category t=Module.Category.values()[i];int yy=ty(i);boolean sel=category==t;long n=Arrays.stream(Module.values()).filter(a->t==Module.Category.ALL||(t==Module.Category.ENABLED&&config.isEnabled(a))||a.category==t).count();if(sel)Draw.rounded(g,x+8,yy,SIDE-16,23,0xFF34343A);g.text(font,t.title,x+17,yy+7,sel?Draw.WHITE:0xFFB2B2B8,sel);String s=""+n;g.text(font,s,x+SIDE-font.width(s)-16,yy+7,sel?ac:0xFF77777F,false);}
