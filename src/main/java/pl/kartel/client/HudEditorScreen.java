@@ -91,7 +91,7 @@ public final class HudEditorScreen extends Screen {
             }
         }
 
-        if (event.isLeftMouse()) {
+        if (event.button() == 1) {
             for (int i = Module.values().length - 1; i >= 0; i--) {
                 Module module = Module.values()[i];
                 if (!module.onHud() || !config.isEnabled(module)) continue;
@@ -109,7 +109,7 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-        if (dragging != null && event.isLeftMouse()) {
+        if (dragging != null && event.button() == 1) {
             config.setHudPosition(dragging,
                     Math.clamp(config.hudX(dragging) + (int) Math.round(deltaX), 0, Math.max(0, width - 30)),
                     Math.clamp(config.hudY(dragging) + (int) Math.round(deltaY), 0, Math.max(0, height - 24)));
@@ -120,7 +120,7 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.isLeftMouse() && dragging != null) {
+        if (event.button() == 1 && dragging != null) {
             dragging = null;
             return true;
         }
