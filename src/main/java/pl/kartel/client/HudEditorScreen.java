@@ -60,13 +60,16 @@ public final class HudEditorScreen extends Screen {
                 var values = Hud.preview(module, client);
                 if (values.isEmpty()) continue;
 
-                String value = values.get(0);
-                if (!config.showLabel(module) && value.contains(":")) {
-                    value = value.substring(value.indexOf(':') + 1).trim();
+                int boxWidth = 0;
+                for (String line : values) {
+                    if (!config.showLabel(module) && line.contains(":")) {
+                        line = line.substring(line.indexOf(':') + 1).trim();
+                    }
+                    boxWidth = Math.max(boxWidth, client.font.width(line) + 22);
                 }
                 int x = config.hudX(module), y = config.hudY(module);
-                int boxWidth = client.font.width(value) + 22;
-                if (mouseX >= x && mouseX <= x + boxWidth && mouseY >= y && mouseY <= y + 20) {
+                int boxHeight = Math.max(20, values.size() * 20);
+                if (mouseX >= x && mouseX <= x + boxWidth && mouseY >= y && mouseY <= y + boxHeight) {
                     dragging = module;
                     return true;
                 }
