@@ -28,12 +28,18 @@ public final class HudEditorScreen extends Screen {
 
     private int boxWidth(Module module, List<String> values, Minecraft client) {
         int w = 0;
-        for (String line : values) w = Math.max(w, client.font.width(display(module, line, config)) + 22);
+        for (String line : values) {
+            w = Math.max(w, client.font.width(display(module, line, config)) + 22);
+        }
         return w;
     }
 
     private int boxHeight(List<String> values) {
         return Math.max(20, values.size() * 20);
+    }
+
+    private boolean inside(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx <= x + w && my >= y && my <= y + h;
     }
 
     @Override
@@ -55,8 +61,8 @@ public final class HudEditorScreen extends Screen {
             Draw.rounded(graphics, x, y, w, h, dragging == module ? 0xF04A5874 : 0xD92A3448);
             graphics.fill(x + 2, y + 3, x + 4, y + h - 3, config.accent());
             for (int i = 0; i < values.size(); i++) {
-                String text = display(module, values.get(i), config);
-                Draw.text(font, text, x + 9, y + 6 + i * 20, Draw.WHITE, true);
+                String line = display(module, values.get(i), config);
+                graphics.text(font, line, x + 9, y + 6 + i * 20, Draw.WHITE, true);
             }
         }
         super.extractRenderState(graphics);
@@ -65,34 +71,34 @@ public final class HudEditorScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        if (event.button() == 0 && mx >= width / 2 + 111 && mx <= width / 2 + 207 && my >= 22 && my <= 47) {
+        if (event.button() == 0 && inside(mx, my, width / 2 + 111, 22, 96, 25)) {
             onClose();
             return true;
         }
+
+        Minecraft client = Minecraft.getInstance();
         if (event.button() == 1) {
-            Minecraft client = Minecraft.getInstance();
-            for (int i = Module.values().length - 1; i >= 0; i--) {
-                Module module = Module.values()[i];
-                if (!module.onHud() || !config.isEnabled(module)) continue;
-                List<String> values = Hud.preview(module, client);
-                int x = config.hudX(module), y = config.hudY(module);
-                int w = boxWidth(module, values, client), h = boxHeight(values);
-                if (mx >= x && mx <= x + w && my >= y && my <= y + h) {
-                    config.setHudPosition(module, 8, 8 + module.ordinal() * 18);
-                    return true;
-                }
-            }
-        }
-        if (event.button() == 0) {
-            Minecraft client = Minecraft.getInstance();
             for (int i = Module.values().length - 1; i >= 0; i--) {
                 Module module = Module.values()[i];
                 if (!module.onHud() || !config.isEnabled(module)) continue;
                 List<String> values = Hud.preview(module, client);
                 if (values.isEmpty()) continue;
                 int x = config.hudX(module), y = config.hudY(module);
-                int w = boxWidth(module, values, client), h = boxHeight(values);
-                if (mx >= x && mx <= x + w && my >= y && my <= y + h) {
+                if (inside(mx, my, x, y, boxWidth(module, values, client), boxHeight(values))) {
+                    config.setHudPosition(module, 8, 8 + module.ordinal() * 18);
+                    return true;
+                }
+            }
+        }
+
+        if (event.button() == 0) {
+            for (int i = Module.values().length - 1; i >= 0; i--) {
+                Module module = Module.values()[i];
+                if (!module.onHud() || !config.isEnabled(module)) continue;
+                List<String> values = Hud.preview(module, client);
+                if (values.isEmpty()) continue;
+                int x = config.hudX(module), y = config.hudY(module);
+                if (inside(mx, my, x, y, boxWidth(module, values, client), boxHeight(values))) {
                     dragging = module;
                     return true;
                 }
