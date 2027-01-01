@@ -69,6 +69,13 @@ public final class Hud {
             case HUNGER -> out.add("Głód: " + player.getFoodData().getFoodLevel() + "/20");
             case SATURATION -> out.add(String.format(Locale.ROOT, "Nasycenie: %.1f", player.getFoodData().getSaturationLevel()));
             case ENDER_PEARLS -> out.add("Perły: " + count(player, Items.ENDER_PEARL));
+            case GOLDEN_APPLES -> out.add("Gapple: " + count(player, Items.GOLDEN_APPLE));
+            case EFFECTS -> {
+                int active = 0;
+                for (var effect : player.getActiveEffects()) active++;
+                out.add("Efekty: " + active);
+            }
+            case PEARL_COOLDOWN -> out.add("Cooldown perły: " + (player.getCooldowns().isOnCooldown(Items.ENDER_PEARL) ? "TAK" : "NIE"));
             case EXPERIENCE -> out.add("XP: " + player.experienceLevel);
             case DAY_COUNTER -> out.add("Dzień: " + (player.level().getGameTime() / 24000L + 1));
             case MEMORY -> {

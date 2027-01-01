@@ -24,7 +24,10 @@ public enum Module {
     DAY_COUNTER("World Days", Category.INFO, false),
     KEYSTROKES("Keystrokes", Category.HUD, false),
     SATURATION("Food Saturation", Category.HUD, false),
-    ENDER_PEARLS("Ender Pearls", Category.PVP, false);
+    ENDER_PEARLS("Ender Pearls", Category.PVP, false),
+    GOLDEN_APPLES("Golden Apples", Category.PVP, false),
+    EFFECTS("Potion Effects", Category.HUD, false),
+    PEARL_COOLDOWN("Pearl Cooldown", Category.PVP, false);
 
     public enum Category {
         ALL("Wszystkie"), HUD("HUD"), PVP("PvP"), VISUAL("Wygląd"), MOVEMENT("Ruch"), PLAYER("Gracz"), INFO("Info"), TOOLS("Narzędzia");

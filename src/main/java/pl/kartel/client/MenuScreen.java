@@ -17,7 +17,7 @@ public final class MenuScreen extends Screen {
     }
 
     private int panelWidth() { return Math.min(520, width - 20); }
-    private int panelHeight() { return Math.min(390, height - 20); }
+    private int panelHeight() { return Math.min(430, height - 20); }
     private int left() { return (width - panelWidth()) / 2; }
     private int top() { return (height - panelHeight()) / 2; }
     private List<Module> visibleModules() {
