@@ -17,7 +17,7 @@ public final class MenuScreen extends Screen {
  @Override public boolean mouseScrolled(double mx,double my,double hx,double vyAmount){if(in(mx,my,cx(),vy(),cw(),vh())){scroll-=vyAmount*RH*2;clamp();return true;}return super.mouseScrolled(mx,my,hx,vyAmount);}
  @Override public boolean mouseClicked(MouseButtonEvent e,boolean dbl){double mx=e.x(),my=e.y();List<Module> a=list();
   if(e.button()==3){for(int i=0;i<a.size();i++)if(ry(i)>=vy()&&ry(i)+RH<=vy()+vh()&&in(mx,my,cx(),ry(i),cw(),RH)){minecraft.gui.setScreen(new ModuleSettingsScreen(config,a.get(i),this));return true;}return super.mouseClicked(e,dbl);}
-  if(!e.button()==1)return super.mouseClicked(e,dbl);
+  if(e.button()!=1)return super.mouseClicked(e,dbl);
   if(in(mx,my,x()+ww()-32,y()+10,22,22)){onClose();return true;}
   for(int i=0;i<Module.Category.values().length;i++)if(in(mx,my,x()+8,ty(i),SIDE-16,23)){category=Module.Category.values()[i];scroll=0;searchFocused=false;return true;}
   if(in(mx,my,cx()+cw()-220,y()+12,210,22)){searchFocused=true;return true;} searchFocused=false;
