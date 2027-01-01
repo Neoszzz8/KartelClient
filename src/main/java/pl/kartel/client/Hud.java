@@ -3,6 +3,7 @@ package pl.kartel.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -75,7 +76,7 @@ public final class Hud {
                 for (var effect : player.getActiveEffects()) active++;
                 out.add("Efekty: " + active);
             }
-            case PEARL_COOLDOWN -> out.add("Cooldown perły: " + (player.getCooldowns().isOnCooldown(Items.ENDER_PEARL) ? "TAK" : "NIE"));
+            case PEARL_COOLDOWN -> out.add("Cooldown perły: " + (player.getCooldowns().isOnCooldown(new ItemStack(Items.ENDER_PEARL)) ? "TAK" : "NIE"));
             case EXPERIENCE -> out.add("XP: " + player.experienceLevel);
             case DAY_COUNTER -> out.add("Dzień: " + (player.level().getGameTime() / 24000L + 1));
             case MEMORY -> {
