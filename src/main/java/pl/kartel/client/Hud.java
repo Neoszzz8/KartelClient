@@ -31,7 +31,7 @@ public final class Hud {
                 int w = client.font.width(shown) + 18;
                 Draw.rounded(graphics, x, y, w, 16, background);
                 graphics.fill(x + 1, y + 3, x + 3, y + 13, accent);
-                Draw.text(graphics, client.font, shown, x + 7, y + 4, Draw.WHITE, true);
+                graphics.text(client.font, shown, x + 7, y + 4, Draw.WHITE, true);
                 y += 18;
             }
         }
@@ -68,7 +68,7 @@ public final class Hud {
             case HEALTH -> out.add(String.format(Locale.ROOT, "HP: %.1f", player.getHealth()));
             case HUNGER -> out.add("Głód: " + player.getFoodData().getFoodLevel() + "/20");
             case EXPERIENCE -> out.add("XP: " + player.experienceLevel);
-            case DAY_COUNTER -> out.add("Dzień: " + (player.level().getDefaultClockTime() / 24000L + 1));
+            case DAY_COUNTER -> out.add("Dzień: " + (player.level().getGameTime() / 24000L + 1));
             case MEMORY -> {
                 Runtime runtime = Runtime.getRuntime();
                 out.add("RAM: " + ((runtime.totalMemory() - runtime.freeMemory()) / 1048576L) + " MB");
@@ -76,7 +76,7 @@ public final class Hud {
             case ARMOR_STATUS -> {
                 String[] names = {"Buty", "Nogawice", "Napierśnik", "Hełm"};
                 for (int slot = 0; slot < 4; slot++) {
-                    var stack = player.getInventory().getArmor(slot);
+                    var stack = player.getItemBySlot(switch (slot) {\n                        case 0 -> net.minecraft.world.entity.EquipmentSlot.FEET;\n                        case 1 -> net.minecraft.world.entity.EquipmentSlot.LEGS;\n                        case 2 -> net.minecraft.world.entity.EquipmentSlot.CHEST;\n                        default -> net.minecraft.world.entity.EquipmentSlot.HEAD;\n                    });
                     if (!stack.isEmpty()) {
                         out.add(names[slot] + ": " + (stack.getMaxDamage() - stack.getDamageValue())
                                 + " / " + stack.getMaxDamage());
