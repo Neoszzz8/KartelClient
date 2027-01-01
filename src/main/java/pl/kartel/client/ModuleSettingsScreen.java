@@ -25,7 +25,7 @@ public final class ModuleSettingsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
-        if (e.button() == 0) {
+        if (e.isLeftMouse()) {
             if (inside(e.x(), e.y(), x() + 20, y() + 104, 280, 34)) {
                 config.toggle(module);
                 return true;

@@ -71,13 +71,13 @@ public final class HudEditorScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        if (event.button() == 0 && inside(mx, my, width / 2 + 111, 22, 96, 25)) {
+        if (event.isLeftMouse() && inside(mx, my, width / 2 + 111, 22, 96, 25)) {
             onClose();
             return true;
         }
 
         Minecraft client = Minecraft.getInstance();
-        if (event.button() == 1) {
+        if (event.isRightMouse()) {
             for (int i = Module.values().length - 1; i >= 0; i--) {
                 Module module = Module.values()[i];
                 if (!module.onHud() || !config.isEnabled(module)) continue;
@@ -91,7 +91,7 @@ public final class HudEditorScreen extends Screen {
             }
         }
 
-        if (event.button() == 0) {
+        if (event.isLeftMouse()) {
             for (int i = Module.values().length - 1; i >= 0; i--) {
                 Module module = Module.values()[i];
                 if (!module.onHud() || !config.isEnabled(module)) continue;
@@ -109,7 +109,7 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-        if (dragging != null && event.button() == 0) {
+        if (dragging != null && event.isLeftMouse()) {
             config.setHudPosition(dragging,
                     Math.clamp(config.hudX(dragging) + (int) Math.round(deltaX), 0, Math.max(0, width - 30)),
                     Math.clamp(config.hudY(dragging) + (int) Math.round(deltaY), 0, Math.max(0, height - 24)));
@@ -120,7 +120,7 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0 && dragging != null) {
+        if (event.isLeftMouse() && dragging != null) {
             dragging = null;
             return true;
         }
