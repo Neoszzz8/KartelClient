@@ -43,7 +43,7 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         graphics.fill(0, 0, width, height, 0x52070A12);
         Draw.rounded(graphics, width / 2 - 220, 12, 440, 46, 0xE8171B28);
         graphics.text(font, "EDYTOR HUD", width / 2 - 202, 21, config.accent(), true);
@@ -65,19 +65,19 @@ public final class HudEditorScreen extends Screen {
                 graphics.text(font, line, x + 9, y + 6 + i * 20, Draw.WHITE, true);
             }
         }
-        super.extractRenderState(graphics);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        if (event.isLeftMouse() && inside(mx, my, width / 2 + 111, 22, 96, 25)) {
+        if (event.button() == 1 && inside(mx, my, width / 2 + 111, 22, 96, 25)) {
             onClose();
             return true;
         }
 
         Minecraft client = Minecraft.getInstance();
-        if (event.isRightMouse()) {
+        if (event.button() == 3) {
             for (int i = Module.values().length - 1; i >= 0; i--) {
                 Module module = Module.values()[i];
                 if (!module.onHud() || !config.isEnabled(module)) continue;
