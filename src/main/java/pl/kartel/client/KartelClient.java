@@ -22,7 +22,7 @@ public final class KartelClient implements ClientModInitializer {
                 InputConstants.KEY_RSHIFT, KeyMapping.Category.MISC));
 
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("kartelclient", "hud"),
-                graphics -> Hud.draw(graphics, config));
+                (graphics, delta) -> Hud.draw(graphics, config));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) client.gui.setScreen(new MenuScreen(config));
