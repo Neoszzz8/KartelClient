@@ -6,11 +6,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import java.util.Arrays;
-import java.util.List;\nimport java.util.HashMap;\nimport java.util.Map;
+import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class MenuScreen extends Screen {
     private final Config config;
-    private Module.Category category = Module.Category.ALL;\n    private final Map<Module, Long> animationStarted = new HashMap<>();\n    private final Map<Module, Boolean> animationFrom = new HashMap<>();
+    private Module.Category category = Module.Category.ALL;
+    private final Map<Module, Long> animationStarted = new HashMap<>();
+    private final Map<Module, Boolean> animationFrom = new HashMap<>();
 
     public MenuScreen(Config config) {
         super(Component.literal("KartelClient"));
