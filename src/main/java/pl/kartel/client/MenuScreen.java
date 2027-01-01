@@ -82,7 +82,7 @@ public final class MenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) {
+        if (event.button() != 1) {
             return super.mouseClicked(event, doubleClick);
         }
         int x = left();
