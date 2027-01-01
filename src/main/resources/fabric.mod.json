@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "kartelclient",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "name": "KartelClient",
-  "description": "KartelClient 0.5.0 - rozbudowany klient PvP z konfigurowalnym HUD i GUI",
+  "description": "KartelClient 0.5.1 - rozbudowany klient PvP z konfigurowalnym HUD i GUI",
   "environment": "client",
   "entrypoints": {
     "client": [
