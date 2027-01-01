@@ -72,9 +72,19 @@ public final class Hud {
             case ENDER_PEARLS -> out.add("Perły: " + count(player, Items.ENDER_PEARL));
             case GOLDEN_APPLES -> out.add("Gapple: " + count(player, Items.GOLDEN_APPLE));
             case EFFECTS -> {
-                int active = 0;
-                for (var effect : player.getActiveEffects()) active++;
-                out.add("Efekty: " + active);
+                for (var effect : player.getActiveEffects()) {
+                    String name = effect.getEffect().value().getDisplayName().getString();
+                    int level = effect.getAmplifier() + 1;
+                    String duration;
+                    if (effect.isInfiniteDuration()) {
+                        duration = "∞";
+                    } else {
+                        int seconds = Math.max(0, effect.getDuration() / 20);
+                        duration = String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+                    }
+                    out.add(name + " " + level + ": " + duration);
+                }
+                if (out.isEmpty()) out.add("Efekty: brak");
             }
             case PEARL_COOLDOWN -> out.add("Cooldown perły: " + (player.getCooldowns().isOnCooldown(new ItemStack(Items.ENDER_PEARL)) ? "TAK" : "NIE"));
             case EXPERIENCE -> out.add("XP: " + player.experienceLevel);
