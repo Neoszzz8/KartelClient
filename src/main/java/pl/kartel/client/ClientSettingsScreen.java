@@ -33,7 +33,7 @@ public final class ClientSettingsScreen extends Screen {
             if (config.hudScale() > 1.95f) config.changeHudScale(-1.5f);
             b.setMessage(scaleLabel());
         }).pos(x, y + 60).size(220, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("Wróć"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.literal("Wróć"), b -> minecraft.gui.setScreen(parent))
                 .pos(x, y + 100).size(220, 22).build());
     }
 
