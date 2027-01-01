@@ -29,7 +29,7 @@ public enum Module {
     EFFECTS("Potion Effects", Category.HUD, false),
     PEARL_COOLDOWN("Pearl Cooldown", Category.PVP, false),
     BLOCK_POSITION("Block Position", Category.HUD, false),
-    WORLD_TIME("World Time", Category.INFO, false),
+    WORLD_TICKS("World Ticks", Category.INFO, false),
     OFFHAND_ITEM("Offhand Item", Category.PVP, false),
     SHIELD_STATUS("Shield Status", Category.PVP, false);
 
