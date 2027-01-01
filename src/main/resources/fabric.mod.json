@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "kartelclient",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "KartelClient",
-  "description": "KartelClient - etap 1",
+  "description": "KartelClient - etap 2",
   "environment": "client",
   "entrypoints": { "client": ["pl.kartel.client.KartelClient"] },
   "depends": {
