@@ -35,7 +35,7 @@ public final class ModuleSettingsScreen extends Screen {
             }).pos(x, y + 30).size(210, 22).build());
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Wróć"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.literal("Wróć"), b -> minecraft.gui.setScreen(parent))
                 .pos(x, y + 76).size(210, 22).build());
     }
 
