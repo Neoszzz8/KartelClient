@@ -79,7 +79,7 @@ public final class MenuScreen extends Screen {
         Draw.rounded(graphics, x, y, WIDTH, 4, accent);
         Draw.rounded(graphics, x + 8, y + 8, WIDTH - 16, 32, 0xFF17171D);
         graphics.text(font, "KARTELCLIENT", x + 18, y + 15, accent, true);
-        graphics.text(font, "0.3.0  •  " + category.title, x + WIDTH - 126, y + 17, Draw.GREY, false);
+        graphics.text(font, "0.3.1  •  " + category.title, x + WIDTH - 126, y + 17, Draw.GREY, false);
         super.extractRenderState(graphics);
     }
 }
