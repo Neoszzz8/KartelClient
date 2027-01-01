@@ -52,12 +52,12 @@ public final class MenuScreen extends Screen {
                 b.setMessage(label(module));
             }).pos(bx, by).size(158, 24).build());
             addRenderableWidget(Button.builder(Component.literal("⚙"), b ->
-                    minecraft.setScreen(new ModuleSettingsScreen(config, module, this)))
+                    minecraft.gui.setScreen(new ModuleSettingsScreen(config, module, this)))
                     .pos(bx + 162, by).size(28, 24).build());
         }
 
         addRenderableWidget(Button.builder(Component.literal("Wygląd GUI / HUD"),
-                b -> minecraft.setScreen(new ClientSettingsScreen(config, this)))
+                b -> minecraft.gui.setScreen(new ClientSettingsScreen(config, this)))
                 .pos(x + 14, y + HEIGHT - 38).size(150, 24).build());
         addRenderableWidget(Button.builder(Component.literal("Reset ustawień"), b -> {
             config.reset();
