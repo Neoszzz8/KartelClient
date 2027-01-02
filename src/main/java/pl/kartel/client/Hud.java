@@ -25,7 +25,7 @@ public final class Hud {
             int w = client.font.width(shown) + 18;
             Draw.rounded(graphics, x, y, w, 20, background);
             graphics.fill(x + 2, y + 4, x + 4, y + 16, accent);
-            Draw.text(graphics, client.font, shown, x + 9, y + 6, Draw.WHITE, true);
+            graphics.text(client.font, shown, x + 9, y + 6, Draw.WHITE, true);
         }
         graphics.pose().popMatrix();
     }
